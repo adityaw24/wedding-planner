@@ -41,7 +41,7 @@ export async function requireMember(event: H3Event, minimum: Role) {
   if (RANK[member.role] < RANK[minimum]) {
     throw createError({ statusCode: 403, message: "Kamu tidak punya izin untuk ini" });
   }
-  return { user, weddingId, role: member.role };
+  return { user, weddingId, role: member.role, reminders: member.reminders };
 }
 
 export async function parseBody<T extends z.ZodType>(event: H3Event, schema: T): Promise<z.output<T>> {

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { z } from "zod";
 import { safeNext } from "~~/shared/redirect";
+import { INVITE_HEADER, inviteTokenFrom } from "~~/shared/signup";
 
 const route = useRoute();
 const next = safeNext(route.query.next);
+const inviteToken = inviteTokenFrom(next);
 const schema = z.object({
   name: z.string().trim().min(1, "Wajib diisi").max(80),
   email: z.email("Email tidak valid"),
@@ -14,14 +16,14 @@ const failure = ref("");
 
 async function submit() {
   failure.value = "";
-  const { error } = await useAuthClient().signUp.email({ ...state });
+  const { error } = await useAuthClient().signUp.email({ ...state }, { headers: inviteToken ? { [INVITE_HEADER]: inviteToken } : {} });
   if (error) failure.value = authMessage(error);
   else await navigateTo(next, { external: true });
 }
 </script>
 
 <template>
-  <AuthShell title="Buat akun">
+  <AuthShell title="Buat akun" :description="inviteToken ? undefined : 'Akun baru hanya untuk yang diundang. Kalau punya link undangan, buka link itu dulu.'">
     <UForm :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
       <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
       <UFormField label="Nama" name="name">

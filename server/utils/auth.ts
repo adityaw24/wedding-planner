@@ -1,7 +1,17 @@
 import { waitUntil } from "@vercel/functions";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { INVITE_HEADER, isAllowedEmail } from "../../shared/signup";
 import * as schema from "../db/schema";
+
+/** New accounts need a listed email or a valid invite link. */
+async function maySignUp(email: string, inviteToken: string | null | undefined) {
+  if (isAllowedEmail(email, process.env.SIGNUP_ALLOWED_EMAILS)) return true;
+  if (!inviteToken) return false;
+  const [invite] = await useDb().select({ id: schema.invites.id }).from(schema.invites).where(validInvite(inviteToken));
+  return Boolean(invite);
+}
 
 function create() {
   const baseURL = process.env.BETTER_AUTH_URL;
@@ -28,6 +38,17 @@ function create() {
             `Halo ${user.name},\n\nBuka link ini untuk membuat password baru (berlaku 1 jam):\n${link}\n\nAbaikan email ini kalau kamu tidak memintanya.`,
           ).catch((err: unknown) => console.error("mail: reset email failed", err instanceof Error ? err.message : err)),
         );
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          // Checked where users are created, so it also covers sign-in methods added later.
+          before: async (user, ctx) => {
+            if (await maySignUp(user.email, ctx?.headers?.get(INVITE_HEADER))) return;
+            throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Sign-up needs an invite" });
+          },
+        },
       },
     },
     // Serverless instances do not share memory, so limits are counted in the database.

@@ -86,6 +86,8 @@ export const members = pgTable("members", {
   weddingId: weddingId(),
   userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   role: memberRole("role").notNull(),
+  /** Whether this person gets reminder emails for this wedding. */
+  reminders: boolean("reminders").notNull().default(true),
   createdAt: createdAt(),
 }, (t) => [primaryKey({ columns: [t.weddingId, t.userId] }), index("members_user_idx").on(t.userId)]);
 
@@ -99,6 +101,12 @@ export const invites = pgTable("invites", {
   acceptedAt: timestamp("accepted_at", { withTimezone: true }),
   createdAt: createdAt(),
 }, (t) => [index("invites_wedding_idx").on(t.weddingId)]);
+
+/** One row per person per day, so a repeated cron run does not send the same email twice. */
+export const reminderSends = pgTable("reminder_sends", {
+  userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  sentOn: date("sent_on").notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.sentOn] })]);
 
 export const tasks = pgTable("tasks", {
   id: id(),

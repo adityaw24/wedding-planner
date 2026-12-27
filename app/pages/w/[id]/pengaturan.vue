@@ -28,6 +28,16 @@ async function saveWedding() {
   }
 }
 
+const reminders = ref(wedding.value?.reminders ?? true);
+async function saveReminders(enabled: boolean) {
+  try {
+    await send("PATCH", `${base}/reminders`, { enabled });
+    await refresh();
+  } catch {
+    reminders.value = !enabled;
+  }
+}
+
 const inviteRole = ref<"editor" | "viewer">("editor");
 const inviteLink = ref("");
 async function createInvite() {
@@ -83,6 +93,15 @@ async function deleteWedding() {
           <USwitch v-if="dateChanged" v-model="state.shiftTasks" label="Geser tenggat tugas" description="Tugas yang belum selesai ikut maju atau mundur sesuai tanggal baru." />
           <UButton type="submit" loading-auto>Simpan</UButton>
         </UForm>
+      </section>
+
+      <section>
+        <h2 class="font-semibold">Pengingat</h2>
+        <USwitch
+          v-model="reminders" class="mt-4" label="Kirim pengingat ke email saya"
+          description="Dikirim 7 hari dan 1 hari sebelum tenggat, di hari H tenggat, dan sehari setelah terlewat."
+          @update:model-value="saveReminders"
+        />
       </section>
 
       <section>

@@ -3,8 +3,10 @@ import { summarizeBudget } from "../shared/budget";
 import { buildChecklist, CHECKLIST_TEMPLATE } from "../shared/checklist";
 import { csvToGuests, guestsToCsv, parseCsv, type GuestRow } from "../shared/csv";
 import { addDays, daysBetween, today } from "../shared/dates";
+import { buildReminder } from "../shared/reminders";
 import { safeNext } from "../shared/redirect";
 import { guestSchema, vendorSchema } from "../shared/schemas";
+import { inviteTokenFrom, isAllowedEmail } from "../shared/signup";
 
 const guest: GuestRow = { name: "Sari", groupName: null, side: "both", pax: 2, phone: "+62 812-3456", rsvp: "yes", notes: null };
 
@@ -74,5 +76,50 @@ describe("schemas", () => {
   });
   test("a partial update only contains the fields that were sent", () => {
     expect(guestSchema.partial().parse({ pax: 3 })).toEqual({ pax: 3 });
+  });
+});
+
+describe("sign-up", () => {
+  test("an empty list allows nobody", () => {
+    expect(isAllowedEmail("a@b.test", undefined)).toBe(false);
+    expect(isAllowedEmail("a@b.test", " , ")).toBe(false);
+  });
+  test("matches whole emails and whole domains only", () => {
+    expect(isAllowedEmail("Rani@B.test", "x@y.test, rani@b.test")).toBe(true);
+    expect(isAllowedEmail("a@b.test", "@b.test")).toBe(true);
+    expect(isAllowedEmail("a@evilb.test", "@b.test")).toBe(false);
+    expect(isAllowedEmail("xrani@b.test", "rani@b.test")).toBe(false);
+  });
+  test("reads the token from invite paths only", () => {
+    expect(inviteTokenFrom("/gabung/a-b_1")).toBe("a-b_1");
+    expect(inviteTokenFrom("/w/a")).toBeNull();
+  });
+});
+
+describe("reminders", () => {
+  const owner = { weddingId: "w1", weddingTitle: "Rani & Bayu", userId: "u1", role: "owner" as const };
+  const viewer = { ...owner, userId: "u2", role: "viewer" as const };
+  const now = "2027-01-10";
+  const text = (member: typeof owner | typeof viewer, items: Parameters<typeof buildReminder>[1]) =>
+    buildReminder([member], items, now, "https://x.test");
+
+  test("only sends on the chosen days", () => {
+    for (const dueDate of ["2027-01-09", "2027-01-10", "2027-01-11", "2027-01-17"]) {
+      expect(text(owner, [{ weddingId: "w1", title: "A", dueDate }])).toContain("- A");
+    }
+    for (const dueDate of ["2027-01-08", "2027-01-12", "2027-01-16", "2027-01-18"]) {
+      expect(text(owner, [{ weddingId: "w1", title: "A", dueDate }])).toBeNull();
+    }
+  });
+  test("assigned tasks go to the assignee, the rest to owner and editors", () => {
+    const assigned = [{ weddingId: "w1", title: "A", dueDate: now, assigneeId: "u2" }];
+    expect(text(viewer, assigned)).toContain("- A");
+    expect(text(owner, assigned)).toBeNull();
+    const unassigned = [{ weddingId: "w1", title: "A", dueDate: now, assigneeId: null }];
+    expect(text(viewer, unassigned)).toBeNull();
+    expect(text(owner, unassigned)).toContain("https://x.test/w/w1");
+  });
+  test("never includes another wedding", () => {
+    expect(text(owner, [{ weddingId: "w2", title: "A", dueDate: now }])).toBeNull();
   });
 });

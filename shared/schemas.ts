@@ -67,4 +67,5 @@ export const guestSchema = z.object({
 });
 
 export const importGuestsSchema = z.object({ guests: z.array(guestSchema).min(1).max(MAX_IMPORT_ROWS) });
+export const reminderSchema = z.object({ enabled: z.boolean() });
 export const inviteSchema = z.object({ role: z.enum(["editor", "viewer"]) });

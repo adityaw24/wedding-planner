@@ -1,4 +1,4 @@
-.PHONY: help install dev build start typecheck lint test test-e2e check clean ports stop db-up db-down db-generate db-migrate db-test
+.PHONY: help install dev build start typecheck lint test test-e2e check clean ports stop db-up db-down db-generate db-migrate db-test remind
 
 PORT ?= 3000
 ENV_FILE ?= .env.local
@@ -55,6 +55,9 @@ db-generate: ## Create a migration from schema changes
 
 db-migrate: ## Apply migrations to the database in ENV_FILE
 	$(ENV) x drizzle-kit migrate
+
+remind: ## Send today's reminders now through the server on PORT (sends real email if SMTP is set)
+	$(ENV) -e 'const r = await fetch("http://localhost:$(PORT)/api/cron/reminders", { headers: { authorization: "Bearer " + process.env.CRON_SECRET } }); console.log(r.status, await r.text())'
 
 db-test: ## Create and migrate the test database
 	@docker compose exec -T postgres psql -U postgres -tc "select 1 from pg_database where datname='planner_test'" | grep -q 1 || docker compose exec -T postgres createdb -U postgres planner_test

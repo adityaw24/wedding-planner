@@ -1,7 +1,7 @@
 import type { Role } from "~~/shared/constants";
 
 export type WeddingDetail = {
-  id: string; title: string; weddingDate: string; venue: string | null; totalBudget: number; role: Role;
+  id: string; title: string; weddingDate: string; venue: string | null; totalBudget: number; role: Role; reminders: boolean;
   members: { userId: string; name: string; email: string; role: Role }[];
 };
 

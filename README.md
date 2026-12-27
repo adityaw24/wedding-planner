@@ -18,6 +18,8 @@ make dev
 
 `make help` menampilkan semua perintah. Jalankan `make check` sebelum push. `make test-e2e` memakai database `planner_test`, jadi data lokal tidak tersentuh.
 
+Akun baru hanya bisa dibuat oleh email di `SIGNUP_ALLOWED_EMAILS` atau lewat link undangan. Isi dengan emailmu sebelum daftar pertama kali.
+
 Tanpa SMTP, link reset password dicetak ke terminal saat `make dev`.
 
 ## Akses
@@ -30,6 +32,15 @@ Tanpa SMTP, link reset password dicetak ke terminal saat `make dev`.
 
 Anggota diundang lewat link di Pengaturan. Link berlaku 7 hari untuk satu orang.
 
+## Pengingat email
+
+Setiap pagi sekitar pukul 07.00 WIB, Vercel Cron memanggil `/api/cron/reminders`. Email dikirim untuk tugas dan pembayaran yang jatuh tempo 7 hari lagi, besok, hari ini, atau kemarin.
+
+- Tugas dengan penanggung jawab: hanya ke orang itu.
+- Tugas tanpa penanggung jawab dan pembayaran: ke pemilik dan editor.
+
+Tiap anggota bisa mematikannya di Pengaturan. Untuk mencoba di lokal, jalankan `make dev`, lalu `make remind`.
+
 ## Import tamu
 
 File CSV dengan baris pertama berisi nama kolom. Hanya `Nama` yang wajib; kolom lain: `Grup`, `Pihak`, `Jumlah`, `Telepon`, `RSVP`, `Catatan`. Export dulu untuk mendapat contoh format.
@@ -37,7 +48,7 @@ File CSV dengan baris pertama berisi nama kolom. Hanya `Nama` yang wajib; kolom 
 ## Deploy ke Vercel dan Neon
 
 1. Buat database Neon di region Singapore.
-2. Isi environment variable di Vercel: `DATABASE_URL` (URL pooled), `BETTER_AUTH_SECRET` (buat baru), `BETTER_AUTH_URL` (domain aplikasi), dan `SMTP_*`. Tanpa SMTP, reset password tidak mengirim email.
+2. Isi environment variable di Vercel: `DATABASE_URL` (URL pooled), `BETTER_AUTH_SECRET` (buat baru), `BETTER_AUTH_URL` (domain aplikasi), `SIGNUP_ALLOWED_EMAILS` (emailmu), `CRON_SECRET` (buat baru), dan `SMTP_*`. Tanpa SMTP, reset password dan pengingat tidak mengirim email.
 3. Simpan URL Neon direct sebagai `DATABASE_URL` di `.env.production`, lalu jalankan `make db-migrate ENV_FILE=.env.production`.
 4. Hubungkan repo ke Vercel dan deploy.
 
