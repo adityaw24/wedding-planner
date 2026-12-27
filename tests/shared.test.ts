@@ -3,6 +3,8 @@ import { summarizeBudget } from "../shared/budget";
 import { buildChecklist, CHECKLIST_TEMPLATE } from "../shared/checklist";
 import { csvToGuests, guestsToCsv, parseCsv, type GuestRow } from "../shared/csv";
 import { addDays, daysBetween, today } from "../shared/dates";
+import { reconcile, type LocalGuest, type RemoteGuest } from "../shared/invitation";
+import { isPublicAddress } from "../server/utils/public-address";
 import { buildReminder } from "../shared/reminders";
 import { safeNext } from "../shared/redirect";
 import { guestSchema, vendorSchema } from "../shared/schemas";
@@ -122,4 +124,59 @@ describe("reminders", () => {
   test("never includes another wedding", () => {
     expect(text(owner, [{ weddingId: "w2", title: "A", dueDate: now }])).toBeNull();
   });
+});
+
+describe("invitation", () => {
+  const remote = (id: string, name: string, more: Partial<RemoteGuest> = {}): RemoteGuest => ({
+    id, name, group: null, quota: 2, phone: null, rsvpStatus: null, rsvpCount: 0, checkedInCount: 0, ...more,
+  });
+  const local = (id: string, name: string, more: Partial<LocalGuest> = {}): LocalGuest => ({
+    id, name, groupName: null, pax: 2, phone: null, invitationId: null, ...more,
+  });
+  const pairs = (result: ReturnType<typeof reconcile>) => [...result.links].map(([id, r]) => `${id}-${r.id}`);
+
+  test("pairs by link, then id, then name", () => {
+    const result = reconcile(
+      [local("a", "Sari", { invitationId: "1" }), local("b", "Budi"), local("c", " tono  W ")],
+      [remote("1", "Nama lain"), remote("b", "Budi"), remote("3", "Tono W")],
+    );
+    expect(pairs(result)).toEqual(["a-1", "b-b", "c-3"]);
+  });
+  test("does not guess when a name appears twice", () => {
+    const result = reconcile([local("a", "Sari"), local("b", "Sari")], [remote("1", "Sari")]);
+    expect(pairs(result)).toEqual([]);
+    expect(result.onlyPlanner).toHaveLength(2);
+    expect(result.onlyInvitation).toHaveLength(1);
+  });
+  test("reports real differences only", () => {
+    const linked = { invitationId: "1", phone: "0812 3456 7890" };
+    const same = remote("1", "Sari", { phone: "6281234567890", group: "Kantor" });
+    expect(reconcile([local("a", "Sari", linked)], [same]).different).toHaveLength(0);
+    expect(reconcile([local("a", "Sari", { ...linked, pax: 3 })], [same]).different).toHaveLength(1);
+  });
+  test("holds back groups larger than the invitation allows", () => {
+    const result = reconcile([local("a", "Rombongan", { pax: 21 })], []);
+    expect(result.onlyPlanner).toHaveLength(0);
+    expect(result.tooLarge).toHaveLength(1);
+  });
+});
+
+test("only public addresses may be contacted", () => {
+  // Runs in Node, like production: Bun's BlockList is a separate implementation.
+  const cases = {
+    allowed: ["8.8.8.8", "172.66.147.243", "76.76.21.21", "2606:4700::1"],
+    refused: [
+      "127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "255.255.255.255",
+      "::1", "::", "::ffff:127.0.0.1", "::ffff:10.0.0.1", "fd00::1", "fe80::1", "64:ff9b::7f00:1", "ff02::1",
+    ],
+  };
+  for (const address of cases.allowed) expect(isPublicAddress(address), address).toBe(true);
+  for (const address of cases.refused) expect(isPublicAddress(address), address).toBe(false);
+
+  const script = `
+    import { isPublicAddress } from ${JSON.stringify(new URL("../server/utils/public-address.ts", import.meta.url).href)};
+    const cases = ${JSON.stringify(cases)};
+    console.log(JSON.stringify([...cases.allowed.filter((a) => !isPublicAddress(a)), ...cases.refused.filter(isPublicAddress)]));`;
+  const run = Bun.spawnSync(["node", "--input-type=module", "-e", script]);
+  expect(JSON.parse(run.stdout.toString())).toEqual([]);
 });

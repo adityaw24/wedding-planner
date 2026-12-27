@@ -1,6 +1,6 @@
 import { relations, sql } from "drizzle-orm";
 import {
-  bigint, boolean, check, date, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uuid,
+  bigint, boolean, check, date, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { GUEST_SIDES, ROLES, RSVP_STATUSES, VENDOR_STATUSES, type Category } from "../../shared/constants";
 
@@ -174,8 +174,26 @@ export const guests = pgTable("guests", {
   phone: text("phone"),
   rsvp: rsvpStatus("rsvp").notNull().default("pending"),
   notes: text("notes"),
+  /** The same guest on the invitation site. This and the two counts are only set by a sync. */
+  invitationId: uuid("invitation_id"),
+  rsvpCount: integer("rsvp_count"),
+  checkedInCount: integer("checked_in_count").notNull().default(0),
   createdAt: createdAt(),
-}, (t) => [index("guests_wedding_idx").on(t.weddingId), check("guests_pax_check", sql`${t.pax} between 1 and 50`)]);
+}, (t) => [
+  index("guests_wedding_idx").on(t.weddingId),
+  uniqueIndex("guests_invitation_idx").on(t.weddingId, t.invitationId),
+  check("guests_pax_check", sql`${t.pax} between 1 and 50`),
+]);
+
+/** Optional connection to a digital invitation, which runs on its own domain. */
+export const invitationLinks = pgTable("invitation_links", {
+  weddingId: weddingId().primaryKey(),
+  url: text("url").notNull(),
+  /** Encrypted, see server/utils/secret-box.ts. */
+  sealedKey: text("sealed_key").notNull(),
+  syncedAt: timestamp("synced_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
 
 export const membersRelations = relations(members, ({ one }) => ({
   wedding: one(weddings, { fields: [members.weddingId], references: [weddings.id] }),

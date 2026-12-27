@@ -20,6 +20,7 @@ export default defineConfig({
       DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@127.0.0.1:54330/planner_test",
       BETTER_AUTH_URL: baseURL,
       SIGNUP_ALLOWED_EMAILS: "@example.com",
+      ALLOW_LOCAL_INVITATION: "true",
       CRON_SECRET: "test-only-cron-secret",
       // Fake mail server started by e2e/mail.spec.ts, with a self-signed certificate.
       SMTP_HOST: "127.0.0.1",

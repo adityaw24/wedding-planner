@@ -17,7 +17,7 @@ const duePayments = computed(() =>
   payments.items.value.filter((p) => !p.paidOn).sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")).slice(0, 5),
 );
 const stats = computed(() => {
-  const coming = guests.items.value.filter((g) => g.rsvp === "yes").reduce((sum, g) => sum + g.pax, 0);
+  const coming = guests.items.value.reduce((sum, g) => sum + comingCount(g), 0);
   const invited = guests.items.value.reduce((sum, g) => sum + g.pax, 0);
   const total = wedding.value?.totalBudget ?? 0;
   return [

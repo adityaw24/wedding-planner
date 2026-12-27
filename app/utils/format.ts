@@ -12,6 +12,10 @@ export function countdown(days: number) {
 export const toItems = <K extends string>(labels: Record<K, string>) =>
   (Object.keys(labels) as K[]).map((value) => ({ value, label: labels[value] }));
 
+/** People who said yes. The invitation reports how many; otherwise everyone invited counts. */
+export const comingCount = (guest: { rsvp: string; rsvpCount: number | null; pax: number }) =>
+  guest.rsvp === "yes" ? guest.rsvpCount || guest.pax : 0;
+
 /** WhatsApp link for an Indonesian phone number. */
 export function whatsappUrl(phone: string) {
   const digits = phone.replace(/\D/g, "").replace(/^0/, "62");

@@ -24,7 +24,7 @@ const stats = computed(() => {
   const pax = (status?: RsvpStatus) => guests.value.filter((g) => !status || g.rsvp === status).reduce((sum, g) => sum + g.pax, 0);
   return [
     { label: "Total orang", value: String(pax()) },
-    { label: "Hadir", value: String(pax("yes")) },
+    { label: "Hadir", value: String(guests.value.reduce((sum, g) => sum + comingCount(g), 0)) },
     { label: "Tidak hadir", value: String(pax("no")) },
     { label: "Belum jawab", value: String(pax("pending")) },
   ];
@@ -49,8 +49,8 @@ function edit(guest?: Guest) {
   editing.value = guest?.id ?? null;
   Object.assign(state, blank());
   if (guest) {
-    const { id: _id, ...values } = guest;
-    Object.assign(state, values);
+    const { name, groupName, side, pax, phone, rsvp: answer, notes } = guest;
+    Object.assign(state, { name, groupName, side, pax, phone, rsvp: answer, notes });
   }
   open.value = true;
 }
@@ -91,8 +91,9 @@ function exportGuests() {
     <div class="flex flex-wrap items-center gap-3">
       <UInput v-model="search" icon="i-lucide-search" placeholder="Cari nama atau grup" aria-label="Cari tamu" class="w-full sm:w-64" />
       <div class="w-full sm:w-44"><OptionalSelect v-model="rsvp" :items="rsvpItems" empty-label="Semua RSVP" aria-label="Filter RSVP" /></div>
-      <div class="flex gap-2 sm:ms-auto">
+      <div class="flex flex-wrap gap-2 sm:ms-auto">
         <template v-if="canEdit">
+          <InvitationSync :wedding-id="id" @synced="refresh" />
           <input ref="fileInput" type="file" accept=".csv,text/csv" class="hidden" aria-label="File CSV tamu" @change="readFile">
           <UButton icon="i-lucide-upload" color="neutral" variant="outline" @click="fileInput?.click()">Import CSV</UButton>
         </template>
@@ -109,7 +110,8 @@ function exportGuests() {
         <ULink v-if="row.original.phone" :to="whatsappUrl(row.original.phone)" target="_blank" rel="noopener noreferrer" class="text-primary">{{ row.original.phone }}</ULink>
       </template>
       <template #rsvp-cell="{ row }">
-        <UBadge variant="subtle" :color="rsvpColor[row.original.rsvp]">{{ RSVP_LABELS[row.original.rsvp] }}</UBadge>
+        <UBadge variant="subtle" :color="rsvpColor[row.original.rsvp]">{{ RSVP_LABELS[row.original.rsvp] }}<template v-if="row.original.rsvp === 'yes' && row.original.rsvpCount"> ({{ row.original.rsvpCount }})</template></UBadge>
+        <p v-if="row.original.checkedInCount" class="mt-1">Datang {{ row.original.checkedInCount }}</p>
       </template>
       <template #actions-cell="{ row }">
         <RowActions v-if="canEdit" :name="row.original.name" :remove="() => remove(row.original.id)" @edit="edit(row.original)" />

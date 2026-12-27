@@ -45,6 +45,23 @@ Tiap anggota bisa mematikannya di Pengaturan. Untuk mencoba di lokal, jalankan `
 
 File CSV dengan baris pertama berisi nama kolom. Hanya `Nama` yang wajib; kolom lain: `Grup`, `Pihak`, `Jumlah`, `Telepon`, `RSVP`, `Catatan`. Export dulu untuk mendapat contoh format.
 
+## Undangan digital (opsional)
+
+Tiap pernikahan bisa disambungkan ke situs [wedding-invitation](https://github.com/adityaw24/wedding-invitation) miliknya sendiri. Kedua aplikasi tetap punya domain, database, dan login masing-masing. Tanpa sambungan, planner tetap berfungsi penuh.
+
+1. Buat kunci: `openssl rand -hex 32`.
+2. Di server undangan, isi `PLANNER_API_KEY` dengan kunci itu, lalu deploy ulang.
+3. Di planner, buka Pengaturan, nyalakan **Sambungkan ke undangan digital**, lalu isi alamat undangan dan kunci yang sama.
+
+Setelah tersambung:
+
+- RSVP dan jumlah check-in masuk setiap kali pemilik atau editor membuka halaman Tamu. Jawaban tamu di undangan menimpa RSVP yang diisi manual.
+- Tamu dengan nama yang sama dan hanya ada satu di tiap aplikasi dipasangkan otomatis.
+- Tamu hanya ditambah atau diubah lewat tombol **Sinkronkan undangan**, setelah kamu memilih.
+- Menghapus tamu di satu aplikasi tidak menghapusnya di aplikasi lain.
+
+Kunci disimpan terenkripsi dengan `BETTER_AUTH_SECRET`. Kalau secret itu diganti, sambungkan ulang.
+
 ## Deploy ke Vercel dan Neon
 
 1. Buat database Neon di region Singapore.

@@ -136,6 +136,8 @@ async function deleteWedding() {
         </div>
       </section>
 
+      <InvitationSettings v-if="isOwner" :wedding-id="id" />
+
       <section v-if="isOwner">
         <h2 class="font-semibold">Hapus pernikahan</h2>
         <p class="mt-2 text-muted">Semua tugas, budget, vendor, dan tamu ikut terhapus dan tidak bisa dikembalikan.</p>

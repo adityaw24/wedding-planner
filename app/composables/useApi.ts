@@ -1,4 +1,4 @@
-type Method = "POST" | "PATCH" | "DELETE";
+type Method = "POST" | "PUT" | "PATCH" | "DELETE";
 
 /** Sends a change to the API and shows the server's message when it fails. */
 export function useApi() {
