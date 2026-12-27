@@ -8,7 +8,7 @@ const message = computed(() =>
 <template>
   <UApp>
     <main class="min-h-dvh grid place-content-center gap-4 p-6 text-center">
-      <h1 class="text-2xl font-semibold">{{ message }}</h1>
+      <h1 class="font-display text-3xl">{{ message }}</h1>
       <UButton class="justify-self-center" @click="clearError({ redirect: '/' })">Ke halaman utama</UButton>
     </main>
   </UApp>

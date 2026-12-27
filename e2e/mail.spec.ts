@@ -13,8 +13,9 @@ const server = new SMTPServer({
     let body = "";
     stream.on("data", (chunk) => { body += chunk; });
     stream.on("end", () => {
-      // Undo quoted-printable, which wraps long lines and escapes "=".
-      const text = body.replace(/=\r\n/g, "").replace(/=([0-9A-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+      // Quoted-printable wraps long lines and escapes "=". Other encodings must be left alone.
+      const quoted = /^content-transfer-encoding: quoted-printable/im.test(body);
+      const text = !quoted ? body : body.replace(/=\r\n/g, "").replace(/=([0-9A-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
       for (const { address } of session.envelope.rcptTo) inbox.push({ to: address, body: text });
       done();
     });
@@ -62,7 +63,7 @@ test("password reset email leads to a new password", async ({ playwright, page }
   const link = /http:\S+reset-password\?token=\S+/.exec(mailTo(email)[0]!.body)![0];
   await page.goto(link);
   await page.waitForLoadState("networkidle");
-  await page.getByLabel("Password baru").fill("password-baru-2");
+  await page.getByLabel("Password baru", { exact: true }).fill("password-baru-2");
   await page.getByRole("button", { name: "Simpan password" }).click();
   await expect(page.getByText("Password sudah diganti.")).toBeVisible();
   const signIn = (value: string) => request.post("/api/auth/sign-in/email", { data: { email, password: value } });

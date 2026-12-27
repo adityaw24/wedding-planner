@@ -33,8 +33,8 @@ async function disconnect() {
 </script>
 
 <template>
-  <section>
-    <h2 class="font-semibold">Undangan digital</h2>
+  <section class="sheet p-5 sm:p-6">
+    <h2 class="font-display text-xl text-highlighted">Undangan digital</h2>
     <div v-if="link?.connected" class="mt-2">
       <p>Tersambung ke <ULink :to="link.url ?? ''" target="_blank" rel="noopener noreferrer" class="text-primary">{{ link.url }}</ULink>.</p>
       <p class="mt-1 text-muted">RSVP dan check-in masuk ke halaman Tamu setiap kali halaman itu dibuka.</p>
@@ -50,7 +50,7 @@ async function disconnect() {
           <UInput v-model="state.url" type="url" placeholder="https://undangan.contoh.com" class="w-full" />
         </UFormField>
         <UFormField label="Kunci sambungan" name="key" help="Nilai PLANNER_API_KEY dari pengaturan server undangan.">
-          <UInput v-model="state.key" type="password" autocomplete="off" class="w-full" />
+          <PasswordInput v-model="state.key" autocomplete="off" noun="kunci" />
         </UFormField>
         <UButton type="submit" loading-auto>Sambungkan</UButton>
       </UForm>

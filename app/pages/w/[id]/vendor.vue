@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { TableColumn } from "@nuxt/ui";
 import type { Vendor } from "~/types";
 import { CATEGORIES, type Category, VENDOR_STATUS_LABELS, type VendorStatus } from "~~/shared/constants";
 import { vendorSchema } from "~~/shared/schemas";
@@ -10,14 +9,6 @@ const status = ref<string | null>(null);
 const visible = computed(() => vendors.value.filter((v) => !status.value || v.status === status.value));
 const statusItems = toItems(VENDOR_STATUS_LABELS);
 const statusColor = { considering: "neutral", contacted: "warning", booked: "success", rejected: "error" } as const;
-
-const columns: TableColumn<Vendor>[] = [
-  { accessorKey: "name", header: "Vendor" },
-  { accessorKey: "status", header: "Status" },
-  { accessorKey: "contactName", header: "Kontak" },
-  { accessorKey: "price", header: "Harga" },
-  { id: "actions" },
-];
 
 const blank = () => ({
   name: "", category: undefined as Category | undefined, status: "considering" as VendorStatus, contactName: null as string | null,
@@ -43,26 +34,29 @@ function edit(vendor?: Vendor) {
       <UButton v-if="canEdit" icon="i-lucide-plus" @click="edit()">Tambah vendor</UButton>
     </template>
     <OptionalSelect v-model="status" :items="statusItems" empty-label="Semua status" class="sm:max-w-56" aria-label="Filter status" />
-    <UTable :data="visible" :columns="columns" empty="Belum ada vendor di sini.">
-      <template #name-cell="{ row }">
-        <p class="font-medium text-highlighted">{{ row.original.name }}</p>
-        <p>{{ row.original.category }}</p>
-        <ULink v-if="row.original.contractUrl" :to="row.original.contractUrl" target="_blank" rel="noopener noreferrer" class="text-primary">Kontrak</ULink>
-      </template>
-      <template #status-cell="{ row }">
-        <UBadge variant="subtle" :color="statusColor[row.original.status]">{{ VENDOR_STATUS_LABELS[row.original.status] }}</UBadge>
-      </template>
-      <template #contactName-cell="{ row }">
-        <p>{{ row.original.contactName }}</p>
-        <ULink v-if="row.original.phone" :to="whatsappUrl(row.original.phone)" target="_blank" rel="noopener noreferrer" class="text-primary">{{ row.original.phone }}</ULink>
-      </template>
-      <template #price-cell="{ row }">
-        <span class="tabular-nums">{{ row.original.price == null ? "Belum ada" : formatRupiah(row.original.price) }}</span>
-      </template>
-      <template #actions-cell="{ row }">
-        <RowActions v-if="canEdit" :name="row.original.name" :remove="() => remove(row.original.id)" @edit="edit(row.original)" />
-      </template>
-    </UTable>
+    <div v-if="!visible.length" class="sheet">
+      <EmptyState icon="i-lucide-store" title="Belum ada vendor di sini" text="Simpan kandidat venue, katering, dan lainnya untuk dibandingkan harganya." />
+    </div>
+    <ul v-else class="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
+      <li v-for="vendor in visible" :key="vendor.id" class="sheet flex flex-col p-5">
+        <div class="flex items-start gap-3">
+          <CategoryIcon :category="vendor.category" />
+          <div class="min-w-0 flex-1">
+            <h2 class="font-semibold text-highlighted">{{ vendor.name }}</h2>
+            <p class="text-sm text-muted">{{ vendor.category }}</p>
+          </div>
+          <UBadge class="whitespace-nowrap" variant="subtle" :color="statusColor[vendor.status]">{{ VENDOR_STATUS_LABELS[vendor.status] }}</UBadge>
+        </div>
+        <p class="mt-5 font-display text-2xl" :class="vendor.price == null ? 'text-muted' : 'text-highlighted'">{{ vendor.price == null ? "Harga belum ada" : formatRupiah(vendor.price) }}</p>
+        <p v-if="vendor.notes" class="mt-2 line-clamp-3 text-sm whitespace-pre-line text-muted">{{ vendor.notes }}</p>
+        <div class="mt-auto flex flex-wrap items-center gap-2 pt-5">
+          <UButton v-if="vendor.phone" :to="whatsappUrl(vendor.phone)" target="_blank" rel="noopener noreferrer" icon="i-lucide-message-circle" variant="soft">{{ vendor.contactName ?? "WhatsApp" }}</UButton>
+          <span v-else-if="vendor.contactName" class="text-sm text-muted">{{ vendor.contactName }}</span>
+          <UButton v-if="vendor.contractUrl" :to="vendor.contractUrl" target="_blank" rel="noopener noreferrer" icon="i-lucide-file-text" color="neutral" variant="soft">Kontrak</UButton>
+          <RowActions v-if="canEdit" class="ms-auto" :name="vendor.name" :remove="() => remove(vendor.id)" @edit="edit(vendor)" />
+        </div>
+      </li>
+    </ul>
     <FormModal v-model:open="open" :title="editing ? 'Ubah vendor' : 'Tambah vendor'" :schema="vendorSchema" :state="state" :save="(v) => save(editing, v)">
       <UFormField label="Nama vendor" name="name" required><UInput v-model="state.name" class="w-full" /></UFormField>
       <div class="grid gap-4 sm:grid-cols-2">

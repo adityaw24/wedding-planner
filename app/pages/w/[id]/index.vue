@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { BudgetItem, Guest, Payment, Task } from "~/types";
 import { summarizeBudget } from "~~/shared/budget";
-import { daysBetween, today } from "~~/shared/dates";
+import { today } from "~~/shared/dates";
 
 const { id, wedding } = useWedding();
 const tasks = useResource<Task>("tasks");
@@ -16,54 +16,63 @@ const openTasks = computed(() => tasks.items.value.filter((t) => !t.done));
 const duePayments = computed(() =>
   payments.items.value.filter((p) => !p.paidOn).sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")).slice(0, 5),
 );
-const stats = computed(() => {
-  const coming = guests.items.value.reduce((sum, g) => sum + comingCount(g), 0);
-  const invited = guests.items.value.reduce((sum, g) => sum + g.pax, 0);
-  const total = wedding.value?.totalBudget ?? 0;
-  return [
-    { label: "Tugas selesai", value: `${tasks.items.value.length - openTasks.value.length} dari ${tasks.items.value.length}` },
-    { label: "Sisa anggaran", value: formatRupiah(total - money.value.committed), alert: money.value.committed > total },
-    { label: "Sudah dibayar", value: formatRupiah(money.value.paid) },
-    { label: "Tamu hadir", value: `${coming} dari ${invited}` },
-  ];
-});
+const budgetBar = computed(() => [
+  { label: "Dibayar", value: money.value.paid, text: formatRupiah(money.value.paid), tone: "strong" as const },
+  { label: "Belum dibayar", value: money.value.unpaid, text: formatRupiah(money.value.unpaid), tone: "soft" as const },
+]);
+const left = computed(() => (wedding.value?.totalBudget ?? 0) - money.value.committed);
+const doneCount = computed(() => tasks.items.value.length - openTasks.value.length);
+const taskBar = computed(() => [
+  { label: "Selesai", value: doneCount.value, text: String(doneCount.value), tone: "strong" as const },
+  { label: "Terbuka", value: openTasks.value.length, text: String(openTasks.value.length), tone: "rest" as const },
+]);
+const coming = computed(() => guests.items.value.reduce((sum, g) => sum + comingCount(g), 0));
 </script>
 
 <template>
   <PageShell title="Ringkasan" :error="error">
-    <div v-if="wedding">
-      <p class="text-4xl sm:text-5xl font-semibold tracking-tight text-primary">
-        {{ countdown(daysBetween(now, wedding.weddingDate)) }}
-      </p>
-      <p class="mt-2 text-muted">{{ formatDate(wedding.weddingDate) }}<template v-if="wedding.venue">, {{ wedding.venue }}</template></p>
+    <WeddingHero v-if="wedding" :title="wedding.title" :date="wedding.weddingDate" :venue="wedding.venue" />
+    <div class="grid gap-5 lg:grid-cols-3">
+      <NuxtLink :to="`/w/${id}/tugas`" class="sheet block p-5 sm:p-6">
+        <h2 class="text-muted">Tugas selesai</h2>
+        <p class="mt-1 mb-5 font-display text-3xl text-highlighted">{{ doneCount }} dari {{ tasks.items.value.length }}</p>
+        <BarMeter :segments="taskBar" />
+      </NuxtLink>
+      <NuxtLink :to="`/w/${id}/budget`" class="sheet block p-5 sm:p-6">
+        <h2 class="text-muted">{{ left < 0 ? "Lewat anggaran" : "Sisa anggaran" }}</h2>
+        <p class="mt-1 mb-5 font-display text-3xl" :class="left < 0 ? 'text-error' : 'text-highlighted'">{{ formatRupiah(Math.abs(left)) }}</p>
+        <BarMeter :segments="budgetBar" />
+      </NuxtLink>
+      <NuxtLink :to="`/w/${id}/tamu`" class="sheet block p-5 sm:p-6">
+        <h2 class="text-muted">Tamu hadir</h2>
+        <p class="mt-1 mb-5 font-display text-3xl text-highlighted">{{ coming }} orang</p>
+        <BarMeter :segments="rsvpSegments(guests.items.value)" />
+      </NuxtLink>
     </div>
-    <StatLine :stats="stats" />
-    <div class="grid gap-10 lg:grid-cols-2">
-      <section>
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold">Tugas terdekat</h2>
-          <ULink :to="`/w/${id}/tugas`" class="text-sm text-primary">Semua tugas</ULink>
-        </div>
-        <p v-if="!openTasks.length" class="mt-4 text-muted">Tidak ada tugas terbuka.</p>
-        <ul v-else class="mt-2 divide-y divide-default">
-          <li v-for="task in openTasks.slice(0, 5)" :key="task.id" class="flex justify-between gap-4 py-3">
-            <span>{{ task.title }}</span>
-            <span v-if="task.dueDate" class="shrink-0 text-sm" :class="task.dueDate < now ? 'text-error' : 'text-muted'">{{ formatDate(task.dueDate) }}</span>
+    <div class="grid items-start gap-5 lg:grid-cols-2">
+      <section class="sheet p-5 sm:p-6">
+        <h2 class="font-display text-xl text-highlighted">Tugas terdekat</h2>
+        <p v-if="!openTasks.length" class="mt-3 text-muted">Tidak ada tugas terbuka.</p>
+        <ul v-else class="mt-3 space-y-4">
+          <li v-for="task in openTasks.slice(0, 5)" :key="task.id" class="flex items-center gap-3">
+            <CategoryIcon :category="task.category" />
+            <span class="min-w-0">
+              <span class="block font-medium text-highlighted">{{ task.title }}</span>
+              <span v-if="task.dueDate" class="text-sm" :class="task.dueDate < now ? 'text-error' : 'text-muted'">{{ task.dueDate < now ? "Terlambat, " : "" }}{{ formatDate(task.dueDate) }}</span>
+            </span>
           </li>
         </ul>
       </section>
-      <section>
-        <div class="flex items-center justify-between">
-          <h2 class="font-semibold">Pembayaran berikutnya</h2>
-          <ULink :to="`/w/${id}/budget`" class="text-sm text-primary">Semua budget</ULink>
-        </div>
-        <p v-if="!duePayments.length" class="mt-4 text-muted">Tidak ada pembayaran tertunda.</p>
-        <ul v-else class="mt-2 divide-y divide-default">
-          <li v-for="payment in duePayments" :key="payment.id" class="flex justify-between gap-4 py-3">
-            <span>{{ payment.label }}
-              <span v-if="payment.dueDate" class="block text-sm" :class="payment.dueDate < now ? 'text-error' : 'text-muted'">{{ formatDate(payment.dueDate) }}</span>
+      <section class="sheet p-5 sm:p-6">
+        <h2 class="font-display text-xl text-highlighted">Pembayaran berikutnya</h2>
+        <p v-if="!duePayments.length" class="mt-3 text-muted">Tidak ada pembayaran tertunda.</p>
+        <ul v-else class="mt-3 space-y-4">
+          <li v-for="payment in duePayments" :key="payment.id" class="flex items-center justify-between gap-4">
+            <span class="min-w-0">
+              <span class="block font-medium text-highlighted">{{ payment.label }}</span>
+              <span v-if="payment.dueDate" class="text-sm" :class="payment.dueDate < now ? 'text-error' : 'text-muted'">{{ payment.dueDate < now ? "Terlambat, " : "" }}{{ formatDate(payment.dueDate) }}</span>
             </span>
-            <span class="shrink-0 tabular-nums">{{ formatRupiah(payment.amount) }}</span>
+            <span class="shrink-0 font-semibold tabular-nums">{{ formatRupiah(payment.amount) }}</span>
           </li>
         </ul>
       </section>

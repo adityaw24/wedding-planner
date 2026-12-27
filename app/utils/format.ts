@@ -21,3 +21,14 @@ export function whatsappUrl(phone: string) {
   const digits = phone.replace(/\D/g, "").replace(/^0/, "62");
   return `https://wa.me/${digits}`;
 }
+
+/** Expected people by answer, for the RSVP bar. */
+export function rsvpSegments(guests: { rsvp: string; rsvpCount: number | null; pax: number }[]) {
+  const pax = (status: string) => guests.filter((g) => g.rsvp === status).reduce((sum, g) => sum + g.pax, 0);
+  const segment = (label: string, value: number, tone: "strong" | "bad" | "rest") => ({ label, value, text: String(value), tone });
+  return [
+    segment("Hadir", guests.reduce((sum, g) => sum + comingCount(g), 0), "strong"),
+    segment("Tidak hadir", pax("no"), "bad"),
+    segment("Belum jawab", pax("pending"), "rest"),
+  ];
+}

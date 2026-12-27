@@ -20,20 +20,12 @@ const visible = computed(() => {
     (g) => (!rsvp.value || g.rsvp === rsvp.value) && (!term || `${g.name} ${g.groupName ?? ""}`.toLowerCase().includes(term)),
   );
 });
-const stats = computed(() => {
-  const pax = (status?: RsvpStatus) => guests.value.filter((g) => !status || g.rsvp === status).reduce((sum, g) => sum + g.pax, 0);
-  return [
-    { label: "Total orang", value: String(pax()) },
-    { label: "Hadir", value: String(guests.value.reduce((sum, g) => sum + comingCount(g), 0)) },
-    { label: "Tidak hadir", value: String(pax("no")) },
-    { label: "Belum jawab", value: String(pax("pending")) },
-  ];
-});
+const totalPax = computed(() => guests.value.reduce((sum, g) => sum + g.pax, 0));
 const columns: TableColumn<Guest>[] = [
   { accessorKey: "name", header: "Nama" },
-  { accessorKey: "pax", header: "Orang" },
-  { accessorKey: "side", header: "Pihak" },
-  { accessorKey: "phone", header: "Telepon" },
+  { accessorKey: "pax", header: "Orang", meta: WIDE_ONLY },
+  { accessorKey: "side", header: "Pihak", meta: WIDE_ONLY },
+  { accessorKey: "phone", header: "Telepon", meta: WIDE_ONLY },
   { accessorKey: "rsvp", header: "RSVP" },
   { id: "actions" },
 ];
@@ -87,7 +79,11 @@ function exportGuests() {
     <template #actions>
       <UButton v-if="canEdit" icon="i-lucide-plus" @click="edit()">Tambah tamu</UButton>
     </template>
-    <StatLine :stats="stats" />
+    <section class="sheet p-5 sm:p-6">
+      <h2 class="text-muted">Total undangan</h2>
+      <p class="mt-1 mb-5 font-display text-4xl text-highlighted">{{ totalPax }} orang</p>
+      <BarMeter :segments="rsvpSegments(guests)" />
+    </section>
     <div class="flex flex-wrap items-center gap-3">
       <UInput v-model="search" icon="i-lucide-search" placeholder="Cari nama atau grup" aria-label="Cari tamu" class="w-full sm:w-64" />
       <div class="w-full sm:w-44"><OptionalSelect v-model="rsvp" :items="rsvpItems" empty-label="Semua RSVP" aria-label="Filter RSVP" /></div>
@@ -100,17 +96,22 @@ function exportGuests() {
         <UButton icon="i-lucide-download" color="neutral" variant="outline" :disabled="!guests.length" @click="exportGuests">Export CSV</UButton>
       </div>
     </div>
-    <UTable :data="visible" :columns="columns" empty="Belum ada tamu di sini.">
+    <div v-if="!visible.length" class="sheet">
+      <EmptyState icon="i-lucide-users" title="Belum ada tamu di sini" text="Tambah satu per satu, atau import daftar dari file CSV." />
+    </div>
+    <UTable v-else class="sheet px-1 sm:px-2" :ui="TABLE_UI" :data="visible" :columns="columns">
       <template #name-cell="{ row }">
         <p class="font-medium text-highlighted">{{ row.original.name }}</p>
         <p v-if="row.original.groupName">{{ row.original.groupName }}</p>
+        <p class="md:hidden">{{ row.original.pax }} orang, {{ GUEST_SIDE_LABELS[row.original.side].toLowerCase() }}</p>
+        <ULink v-if="row.original.phone" :to="whatsappUrl(row.original.phone)" target="_blank" rel="noopener noreferrer" class="text-primary md:hidden">{{ row.original.phone }}</ULink>
       </template>
       <template #side-cell="{ row }">{{ GUEST_SIDE_LABELS[row.original.side] }}</template>
       <template #phone-cell="{ row }">
         <ULink v-if="row.original.phone" :to="whatsappUrl(row.original.phone)" target="_blank" rel="noopener noreferrer" class="text-primary">{{ row.original.phone }}</ULink>
       </template>
       <template #rsvp-cell="{ row }">
-        <UBadge variant="subtle" :color="rsvpColor[row.original.rsvp]">{{ RSVP_LABELS[row.original.rsvp] }}<template v-if="row.original.rsvp === 'yes' && row.original.rsvpCount"> ({{ row.original.rsvpCount }})</template></UBadge>
+        <UBadge class="whitespace-nowrap" variant="subtle" :color="rsvpColor[row.original.rsvp]">{{ RSVP_LABELS[row.original.rsvp] }}<template v-if="row.original.rsvp === 'yes' && row.original.rsvpCount"> ({{ row.original.rsvpCount }})</template></UBadge>
         <p v-if="row.original.checkedInCount" class="mt-1">Datang {{ row.original.checkedInCount }}</p>
       </template>
       <template #actions-cell="{ row }">

@@ -85,9 +85,9 @@ async function deleteWedding() {
 
 <template>
   <PageShell title="Pengaturan">
-    <div class="w-full max-w-xl space-y-12">
-      <section v-if="isOwner">
-        <h2 class="font-semibold">Detail pernikahan</h2>
+    <div class="w-full max-w-2xl space-y-5">
+      <section v-if="isOwner" class="sheet p-5 sm:p-6">
+        <h2 class="font-display text-xl text-highlighted">Detail pernikahan</h2>
         <UForm :schema="schema" :state="state" class="mt-4 space-y-4" @submit="saveWedding">
           <WeddingFields :model-value="state" />
           <USwitch v-if="dateChanged" v-model="state.shiftTasks" label="Geser tenggat tugas" description="Tugas yang belum selesai ikut maju atau mundur sesuai tanggal baru." />
@@ -95,8 +95,8 @@ async function deleteWedding() {
         </UForm>
       </section>
 
-      <section>
-        <h2 class="font-semibold">Pengingat</h2>
+      <section class="sheet p-5 sm:p-6">
+        <h2 class="font-display text-xl text-highlighted">Pengingat</h2>
         <USwitch
           v-model="reminders" class="mt-4" label="Kirim pengingat ke email saya"
           description="Dikirim 7 hari dan 1 hari sebelum tenggat, di hari H tenggat, dan sehari setelah terlewat."
@@ -104,8 +104,8 @@ async function deleteWedding() {
         />
       </section>
 
-      <section>
-        <h2 class="font-semibold">Anggota</h2>
+      <section class="sheet p-5 sm:p-6">
+        <h2 class="font-display text-xl text-highlighted">Anggota</h2>
         <ul class="mt-2 divide-y divide-default border-y border-default">
           <li v-for="member in wedding?.members" :key="member.userId" class="flex items-center justify-between gap-4 py-3">
             <span class="min-w-0">
@@ -138,8 +138,8 @@ async function deleteWedding() {
 
       <InvitationSettings v-if="isOwner" :wedding-id="id" />
 
-      <section v-if="isOwner">
-        <h2 class="font-semibold">Hapus pernikahan</h2>
+      <section v-if="isOwner" class="sheet p-5 sm:p-6">
+        <h2 class="font-display text-xl text-highlighted">Hapus pernikahan</h2>
         <p class="mt-2 text-muted">Semua tugas, budget, vendor, dan tamu ikut terhapus dan tidak bisa dikembalikan.</p>
         <UButton class="mt-4" color="error" variant="outline" @click="deleting = true">Hapus pernikahan</UButton>
       </section>

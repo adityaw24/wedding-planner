@@ -3,16 +3,87 @@
 
 @theme static {
   --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-display: "Gloock", serif;
 
-  --color-pandan-50: #f1f7f2;
-  --color-pandan-100: #dcebdf;
-  --color-pandan-200: #bbd8c2;
-  --color-pandan-300: #8fbd9b;
-  --color-pandan-400: #5f9c71;
-  --color-pandan-500: #3f7f54;
-  --color-pandan-600: #2f6743;
-  --color-pandan-700: #265237;
-  --color-pandan-800: #20422e;
-  --color-pandan-900: #1b3727;
-  --color-pandan-950: #0d1f15;
+  /* Pandan leaf */
+  --color-pandan-50: #eef7f0;
+  --color-pandan-100: #d7ecdd;
+  --color-pandan-200: #b0d9bd;
+  --color-pandan-300: #82c097;
+  --color-pandan-400: #57a474;
+  --color-pandan-500: #38875a;
+  --color-pandan-600: #2a6d48;
+  --color-pandan-700: #21573a;
+  --color-pandan-800: #1a442f;
+  --color-pandan-900: #143626;
+  --color-pandan-950: #0a2017;
+
+  /* Janur: the young coconut leaf hung up at Javanese weddings */
+  --color-janur-50: #fcfae6;
+  --color-janur-100: #f8f3c0;
+  --color-janur-200: #f2e98f;
+  --color-janur-300: #ebdc5e;
+  --color-janur-400: #dfcb38;
+  --color-janur-500: #bfa91f;
+  --color-janur-600: #958316;
+  --color-janur-700: #6f6113;
+  --color-janur-800: #514712;
+  --color-janur-900: #3a330f;
+  --color-janur-950: #211d07;
+
+  /* Kembang sepatu: hibiscus, for warnings that need action */
+  --color-sepatu-50: #fdf1f4;
+  --color-sepatu-100: #fbdfe7;
+  --color-sepatu-200: #f6bfcf;
+  --color-sepatu-300: #ee93ac;
+  --color-sepatu-400: #e26a8b;
+  --color-sepatu-500: #c93a63;
+  --color-sepatu-600: #ac2a50;
+  --color-sepatu-700: #8b2141;
+  --color-sepatu-800: #6b1c34;
+  --color-sepatu-900: #4d1626;
+  --color-sepatu-950: #2c0b15;
+
+  /* Neutral with a trace of green */
+  --color-lumut-50: #f6f7f1;
+  --color-lumut-100: #eceee4;
+  --color-lumut-200: #dcdfd1;
+  --color-lumut-300: #c2c7b6;
+  --color-lumut-400: #9aa18f;
+  --color-lumut-500: #676f5e;
+  --color-lumut-600: #525a4b;
+  --color-lumut-700: #3f463a;
+  --color-lumut-800: #2a3027;
+  --color-lumut-900: #1b201a;
+  --color-lumut-950: #10140f;
+}
+
+/* Strong and bad stay apart for color-blind readers; check both modes when changing them. */
+:root {
+  --page: #eff3e6;
+  --bar-strong: #2f7a4d;
+  --bar-soft: #a5cfb2;
+  --bar-bad: #d9729a;
+  --bar-rest: #dfe3d4;
+}
+.dark {
+  --page: var(--color-lumut-950);
+  --bar-strong: #57b27a;
+  --bar-soft: #2d5a40;
+  --bar-bad: #c2447a;
+  --bar-rest: #353c31;
+}
+
+@utility bg-page {
+  background-color: var(--page);
+}
+@utility sheet {
+  border-radius: 1rem;
+  background-color: var(--ui-bg);
+}
+
+/* Batik kawung: four petals around each crossing. Takes the current text color. */
+@utility kawung {
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cellipse cx='16' cy='16' rx='19' ry='10' transform='rotate(45 16 16)'/%3E%3Cellipse cx='48' cy='16' rx='19' ry='10' transform='rotate(-45 48 16)'/%3E%3Cellipse cx='16' cy='48' rx='19' ry='10' transform='rotate(-45 16 48)'/%3E%3Cellipse cx='48' cy='48' rx='19' ry='10' transform='rotate(45 48 48)'/%3E%3C/g%3E%3Cg%3E%3Cellipse cx='16' cy='16' rx='6' ry='1.6' transform='rotate(45 16 16)'/%3E%3Cellipse cx='48' cy='16' rx='6' ry='1.6' transform='rotate(-45 48 16)'/%3E%3Cellipse cx='16' cy='48' rx='6' ry='1.6' transform='rotate(-45 16 48)'/%3E%3Cellipse cx='48' cy='48' rx='6' ry='1.6' transform='rotate(45 48 48)'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 64px 64px;
 }

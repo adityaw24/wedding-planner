@@ -27,15 +27,15 @@ async function submit() {
     <UForm :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
       <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
       <UFormField label="Nama" name="name">
-        <UInput v-model="state.name" autocomplete="name" class="w-full" />
+        <UInput v-model="state.name" size="lg" autocomplete="name" class="w-full" />
       </UFormField>
       <UFormField label="Email" name="email">
-        <UInput v-model="state.email" type="email" autocomplete="email" class="w-full" />
+        <UInput v-model="state.email" size="lg" type="email" autocomplete="email" class="w-full" />
       </UFormField>
       <UFormField label="Password" name="password" help="Minimal 8 karakter">
-        <UInput v-model="state.password" type="password" autocomplete="new-password" class="w-full" />
+        <PasswordInput v-model="state.password" autocomplete="new-password" />
       </UFormField>
-      <UButton type="submit" block loading-auto>Buat akun</UButton>
+      <UButton type="submit" block size="lg" loading-auto>Buat akun</UButton>
     </UForm>
     <p class="mt-6 text-sm">
       Sudah punya akun?

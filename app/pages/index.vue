@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ROLE_LABELS, type Role } from "~~/shared/constants";
-import { daysBetween, today } from "~~/shared/dates";
 import { createWeddingSchema } from "~~/shared/schemas";
 
 type Summary = { id: string; title: string; weddingDate: string; venue: string | null; role: Role };
@@ -22,30 +21,37 @@ async function signOut() {
 </script>
 
 <template>
-  <main class="mx-auto w-full max-w-2xl p-6 sm:py-16">
-    <div class="flex items-center justify-between gap-4">
-      <p class="text-sm text-muted">{{ me?.name }}</p>
-      <UButton color="neutral" variant="ghost" icon="i-lucide-log-out" @click="signOut">Keluar</UButton>
+  <main class="min-h-dvh bg-page">
+    <div class="mx-auto w-full max-w-4xl p-5 sm:py-10">
+      <div class="flex items-center justify-between gap-4">
+        <p class="font-semibold text-primary">Wedding Planner</p>
+        <div class="flex items-center gap-1">
+          <UColorModeButton />
+          <UButton color="neutral" variant="ghost" icon="i-lucide-log-out" @click="signOut">Keluar</UButton>
+        </div>
+      </div>
+      <div class="mt-10 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-muted">Halo, {{ me?.name }}</p>
+          <h1 class="font-display text-4xl text-highlighted">Pernikahan</h1>
+        </div>
+        <UButton v-if="weddings.length" size="lg" icon="i-lucide-plus" @click="open = true">Buat pernikahan</UButton>
+      </div>
+      <UAlert v-if="error" class="mt-6" color="error" variant="subtle" title="Data gagal dimuat. Muat ulang halaman ini." />
+      <div v-else-if="!weddings.length" class="sheet mt-8">
+        <EmptyState icon="i-lucide-heart" title="Mulai dari tanggalnya" text="Isi tanggal pernikahan, lalu checklist tugas dibuat mundur dari hari itu.">
+          <UButton size="lg" icon="i-lucide-plus" @click="open = true">Buat pernikahan</UButton>
+        </EmptyState>
+      </div>
+      <ul v-else class="mt-8 space-y-4">
+        <li v-for="wedding in weddings" :key="wedding.id">
+          <NuxtLink :to="`/w/${wedding.id}`" class="block rounded-2xl outline-offset-4 outline-primary focus-visible:outline-2">
+            <WeddingHero :title="wedding.title" :date="wedding.weddingDate" :venue="wedding.venue" />
+          </NuxtLink>
+          <p v-if="wedding.role !== 'owner'" class="mt-2 px-2 text-sm text-muted">Akses: {{ ROLE_LABELS[wedding.role] }}</p>
+        </li>
+      </ul>
     </div>
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-2xl font-semibold">Pernikahan</h1>
-      <UButton icon="i-lucide-plus" @click="open = true">Buat pernikahan</UButton>
-    </div>
-    <UAlert v-if="error" class="mt-6" color="error" variant="subtle" title="Data gagal dimuat. Muat ulang halaman ini." />
-    <p v-else-if="!weddings.length" class="mt-8 text-muted">
-      Belum ada. Buat satu untuk mulai mengatur tugas, budget, vendor, dan tamu.
-    </p>
-    <ul v-else class="mt-6 divide-y divide-default border-y border-default">
-      <li v-for="wedding in weddings" :key="wedding.id">
-        <NuxtLink :to="`/w/${wedding.id}`" class="flex items-center justify-between gap-4 py-4 hover:text-primary">
-          <span class="min-w-0">
-            <span class="block truncate font-medium">{{ wedding.title }}</span>
-            <span class="text-sm text-muted">{{ formatDate(wedding.weddingDate) }}<template v-if="wedding.role !== 'owner'">, {{ ROLE_LABELS[wedding.role] }}</template></span>
-          </span>
-          <span class="shrink-0 text-sm tabular-nums">{{ countdown(daysBetween(today(), wedding.weddingDate)) }}</span>
-        </NuxtLink>
-      </li>
-    </ul>
     <FormModal v-model:open="open" title="Buat pernikahan" :schema="createWeddingSchema" :state="state" :save="create">
       <WeddingFields :model-value="state" />
       <USwitch v-model="state.useTemplate" label="Isi checklist otomatis" description="Tugas umum dengan tenggat dihitung mundur dari tanggal pernikahan." />

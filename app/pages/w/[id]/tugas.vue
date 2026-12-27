@@ -24,6 +24,14 @@ const groups = computed(() => {
   ].filter((g) => g.tasks.length);
 });
 
+const progress = computed(() => {
+  const done = tasks.value.filter((t) => t.done).length;
+  return [
+    { label: "Selesai", value: done, text: String(done), tone: "strong" as const },
+    { label: "Terbuka", value: tasks.value.length - done, text: String(tasks.value.length - done), tone: "rest" as const },
+  ];
+});
+
 const blank = () => ({
   title: "", category: undefined as Category | undefined, dueDate: null as string | null,
   assigneeId: null as string | null, notes: null as string | null,
@@ -46,15 +54,21 @@ const toggle = (task: Task) => save(task.id, { done: !task.done }).catch(() => {
     <template #actions>
       <UButton v-if="canEdit" icon="i-lucide-plus" @click="edit()">Tambah tugas</UButton>
     </template>
-    <USwitch v-model="onlyMine" label="Hanya tugas saya" />
-    <p v-if="!groups.length" class="text-muted">Belum ada tugas di sini.</p>
-    <section v-for="group in groups" :key="group.title">
-      <h2 class="font-semibold" :class="group.title === 'Terlambat' && 'text-error'">{{ group.title }} ({{ group.tasks.length }})</h2>
-      <ul class="mt-2 divide-y divide-default border-y border-default">
+    <div class="sheet flex flex-wrap items-end justify-between gap-5 p-5 sm:p-6">
+      <div class="min-w-60 flex-1"><BarMeter :segments="progress" /></div>
+      <USwitch v-model="onlyMine" label="Hanya tugas saya" />
+    </div>
+    <div v-if="!groups.length" class="sheet">
+      <EmptyState icon="i-lucide-list-checks" title="Belum ada tugas di sini" text="Catat hal yang harus diurus, tenggatnya, dan siapa yang memegang." />
+    </div>
+    <section v-for="group in groups" :key="group.title" class="sheet p-5 sm:p-6">
+      <h2 class="font-display text-xl" :class="group.title === 'Terlambat' ? 'text-error' : 'text-highlighted'">{{ group.title }} ({{ group.tasks.length }})</h2>
+      <ul class="mt-2 divide-y divide-default">
         <li v-for="task in group.tasks" :key="task.id" class="flex items-start gap-3 py-3">
-          <UCheckbox class="mt-1" :model-value="task.done" :disabled="!canEdit" :aria-label="`Selesai: ${task.title}`" @update:model-value="toggle(task)" />
+          <UCheckbox class="mt-2" size="lg" :model-value="task.done" :disabled="!canEdit" :aria-label="`Selesai: ${task.title}`" @update:model-value="toggle(task)" />
+          <CategoryIcon :category="task.category" class="max-sm:hidden" />
           <div class="min-w-0 flex-1">
-            <p :class="task.done && 'text-muted line-through'">{{ task.title }}</p>
+            <p class="font-medium" :class="task.done ? 'text-muted line-through' : 'text-highlighted'">{{ task.title }}</p>
             <p class="text-sm text-muted">
               {{ [task.category, task.dueDate && formatDate(task.dueDate), task.assigneeId && nameOf(task.assigneeId)].filter(Boolean).join(", ") }}
             </p>

@@ -13,7 +13,7 @@ test("without an invite, sign-up is refused; with one, the guest can join", asyn
     await page.waitForLoadState("networkidle");
     await page.getByLabel("Nama").fill("Bayu");
     await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill(password);
+    await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Buat akun" }).click();
   };
 

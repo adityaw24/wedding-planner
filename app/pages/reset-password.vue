@@ -22,9 +22,9 @@ async function submit() {
     <UForm v-else :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
       <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
       <UFormField label="Password baru" name="password" help="Minimal 8 karakter">
-        <UInput v-model="state.password" type="password" autocomplete="new-password" class="w-full" />
+        <PasswordInput v-model="state.password" autocomplete="new-password" />
       </UFormField>
-      <UButton type="submit" block loading-auto :disabled="!token">Simpan password</UButton>
+      <UButton type="submit" block size="lg" loading-auto :disabled="!token">Simpan password</UButton>
     </UForm>
     <ULink to="/masuk" class="mt-6 inline-block text-sm text-primary">Ke halaman masuk</ULink>
   </AuthShell>

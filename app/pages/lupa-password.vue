@@ -20,9 +20,9 @@ async function submit() {
     <UForm v-else :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
       <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
       <UFormField label="Email" name="email">
-        <UInput v-model="state.email" type="email" autocomplete="email" class="w-full" />
+        <UInput v-model="state.email" size="lg" type="email" autocomplete="email" class="w-full" />
       </UFormField>
-      <UButton type="submit" block loading-auto>Kirim link</UButton>
+      <UButton type="submit" block size="lg" loading-auto>Kirim link</UButton>
     </UForm>
     <ULink to="/masuk" class="mt-6 inline-block text-sm text-primary">Kembali ke halaman masuk</ULink>
   </AuthShell>

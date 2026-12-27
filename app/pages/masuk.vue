@@ -21,12 +21,12 @@ async function submit() {
     <UForm :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
       <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
       <UFormField label="Email" name="email">
-        <UInput v-model="state.email" type="email" autocomplete="email" class="w-full" />
+        <UInput v-model="state.email" size="lg" type="email" autocomplete="email" class="w-full" />
       </UFormField>
       <UFormField label="Password" name="password">
-        <UInput v-model="state.password" type="password" autocomplete="current-password" class="w-full" />
+        <PasswordInput v-model="state.password" autocomplete="current-password" />
       </UFormField>
-      <UButton type="submit" block loading-auto>Masuk</UButton>
+      <UButton type="submit" block size="lg" loading-auto>Masuk</UButton>
     </UForm>
     <div class="mt-6 flex justify-between text-sm">
       <ULink :to="{ path: '/daftar', query: route.query }" class="text-primary">Buat akun</ULink>
