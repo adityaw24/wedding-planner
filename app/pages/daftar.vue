@@ -1,0 +1,43 @@
+<script setup lang="ts">
+import { z } from "zod";
+import { safeNext } from "~~/shared/redirect";
+
+const route = useRoute();
+const next = safeNext(route.query.next);
+const schema = z.object({
+  name: z.string().trim().min(1, "Wajib diisi").max(80),
+  email: z.email("Email tidak valid"),
+  password: z.string().min(8, "Minimal 8 karakter").max(128),
+});
+const state = reactive({ name: "", email: "", password: "" });
+const failure = ref("");
+
+async function submit() {
+  failure.value = "";
+  const { error } = await useAuthClient().signUp.email({ ...state });
+  if (error) failure.value = authMessage(error);
+  else await navigateTo(next, { external: true });
+}
+</script>
+
+<template>
+  <AuthShell title="Buat akun">
+    <UForm :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
+      <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
+      <UFormField label="Nama" name="name">
+        <UInput v-model="state.name" autocomplete="name" class="w-full" />
+      </UFormField>
+      <UFormField label="Email" name="email">
+        <UInput v-model="state.email" type="email" autocomplete="email" class="w-full" />
+      </UFormField>
+      <UFormField label="Password" name="password" help="Minimal 8 karakter">
+        <UInput v-model="state.password" type="password" autocomplete="new-password" class="w-full" />
+      </UFormField>
+      <UButton type="submit" block loading-auto>Buat akun</UButton>
+    </UForm>
+    <p class="mt-6 text-sm">
+      Sudah punya akun?
+      <ULink :to="{ path: '/masuk', query: route.query }" class="text-primary">Masuk</ULink>
+    </p>
+  </AuthShell>
+</template>

@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+
+  --color-pandan-50: #f1f7f2;
+  --color-pandan-100: #dcebdf;
+  --color-pandan-200: #bbd8c2;
+  --color-pandan-300: #8fbd9b;
+  --color-pandan-400: #5f9c71;
+  --color-pandan-500: #3f7f54;
+  --color-pandan-600: #2f6743;
+  --color-pandan-700: #265237;
+  --color-pandan-800: #20422e;
+  --color-pandan-900: #1b3727;
+  --color-pandan-950: #0d1f15;
+}

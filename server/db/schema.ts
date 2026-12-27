@@ -1,0 +1,175 @@
+import { relations, sql } from "drizzle-orm";
+import {
+  bigint, boolean, check, date, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uuid,
+} from "drizzle-orm/pg-core";
+import { GUEST_SIDES, ROLES, RSVP_STATUSES, VENDOR_STATUSES, type Category } from "../../shared/constants";
+
+const id = () => uuid("id").primaryKey().defaultRandom();
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date());
+/** Whole rupiah. Never store money as a float. */
+const rupiah = (name: string) => bigint(name, { mode: "number" });
+
+// Better Auth tables. Property names must match Better Auth's field names.
+export const user = pgTable("user", {
+  id: id(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const session = pgTable("session", {
+  id: id(),
+  token: text("token").notNull().unique(),
+  userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index("session_user_idx").on(t.userId)]);
+
+export const account = pgTable("account", {
+  id: id(),
+  accountId: text("account_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  idToken: text("id_token"),
+  accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+  refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index("account_user_idx").on(t.userId)]);
+
+export const verification = pgTable("verification", {
+  id: id(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index("verification_identifier_idx").on(t.identifier)]);
+
+export const rateLimit = pgTable("rate_limit", {
+  id: id(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
+// Application tables. Every row belongs to one wedding.
+export const memberRole = pgEnum("member_role", ROLES);
+export const vendorStatus = pgEnum("vendor_status", VENDOR_STATUSES);
+export const guestSide = pgEnum("guest_side", GUEST_SIDES);
+export const rsvpStatus = pgEnum("rsvp_status", RSVP_STATUSES);
+
+export const weddings = pgTable("weddings", {
+  id: id(),
+  title: text("title").notNull(),
+  weddingDate: date("wedding_date").notNull(),
+  venue: text("venue"),
+  totalBudget: rupiah("total_budget").notNull().default(0),
+  createdAt: createdAt(),
+}, (t) => [check("weddings_budget_check", sql`${t.totalBudget} >= 0`)]);
+
+const weddingId = () => uuid("wedding_id").notNull().references(() => weddings.id, { onDelete: "cascade" });
+
+export const members = pgTable("members", {
+  weddingId: weddingId(),
+  userId: uuid("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  role: memberRole("role").notNull(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.weddingId, t.userId] }), index("members_user_idx").on(t.userId)]);
+
+export const invites = pgTable("invites", {
+  id: id(),
+  weddingId: weddingId(),
+  role: memberRole("role").notNull(),
+  /** SHA-256 of the token. The token itself is only shown once, in the link. */
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [index("invites_wedding_idx").on(t.weddingId)]);
+
+export const tasks = pgTable("tasks", {
+  id: id(),
+  weddingId: weddingId(),
+  title: text("title").notNull(),
+  category: text("category").$type<Category>().notNull(),
+  dueDate: date("due_date"),
+  assigneeId: uuid("assignee_id").references(() => user.id, { onDelete: "set null" }),
+  done: boolean("done").notNull().default(false),
+  notes: text("notes"),
+  createdAt: createdAt(),
+}, (t) => [index("tasks_wedding_idx").on(t.weddingId, t.dueDate)]);
+
+export const vendors = pgTable("vendors", {
+  id: id(),
+  weddingId: weddingId(),
+  name: text("name").notNull(),
+  category: text("category").$type<Category>().notNull(),
+  status: vendorStatus("status").notNull().default("considering"),
+  contactName: text("contact_name"),
+  phone: text("phone"),
+  price: rupiah("price"),
+  contractUrl: text("contract_url"),
+  notes: text("notes"),
+  createdAt: createdAt(),
+}, (t) => [index("vendors_wedding_idx").on(t.weddingId), check("vendors_price_check", sql`${t.price} >= 0`)]);
+
+export const budgetItems = pgTable("budget_items", {
+  id: id(),
+  weddingId: weddingId(),
+  name: text("name").notNull(),
+  category: text("category").$type<Category>().notNull(),
+  planned: rupiah("planned").notNull(),
+  /** Agreed price. Null until it is known. */
+  actual: rupiah("actual"),
+  vendorId: uuid("vendor_id").references(() => vendors.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [
+  index("budget_items_wedding_idx").on(t.weddingId),
+  check("budget_items_amount_check", sql`${t.planned} >= 0 and ${t.actual} >= 0`),
+]);
+
+export const payments = pgTable("payments", {
+  id: id(),
+  weddingId: weddingId(),
+  budgetItemId: uuid("budget_item_id").notNull().references(() => budgetItems.id, { onDelete: "cascade" }),
+  label: text("label").notNull(),
+  amount: rupiah("amount").notNull(),
+  dueDate: date("due_date"),
+  paidOn: date("paid_on"),
+  createdAt: createdAt(),
+}, (t) => [
+  index("payments_wedding_idx").on(t.weddingId),
+  index("payments_item_idx").on(t.budgetItemId),
+  check("payments_amount_check", sql`${t.amount} > 0`),
+]);
+
+export const guests = pgTable("guests", {
+  id: id(),
+  weddingId: weddingId(),
+  name: text("name").notNull(),
+  groupName: text("group_name"),
+  side: guestSide("side").notNull().default("both"),
+  pax: integer("pax").notNull().default(1),
+  phone: text("phone"),
+  rsvp: rsvpStatus("rsvp").notNull().default("pending"),
+  notes: text("notes"),
+  createdAt: createdAt(),
+}, (t) => [index("guests_wedding_idx").on(t.weddingId), check("guests_pax_check", sql`${t.pax} between 1 and 50`)]);
+
+export const membersRelations = relations(members, ({ one }) => ({
+  wedding: one(weddings, { fields: [members.weddingId], references: [weddings.id] }),
+  user: one(user, { fields: [members.userId], references: [user.id] }),
+}));

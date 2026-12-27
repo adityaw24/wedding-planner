@@ -1,0 +1,50 @@
+# Wedding Planner
+
+Aplikasi untuk mengatur persiapan pernikahan bersama pasangan, keluarga, atau WO: tugas, budget, vendor, dan tamu. Satu akun bisa punya beberapa pernikahan, dan data tiap pernikahan terpisah.
+
+**Stack:** Nuxt 4, Nuxt UI 4, Better Auth, Drizzle, Postgres (Docker di lokal, Neon di produksi), Bun, Vercel.
+
+## Menjalankan di lokal
+
+Butuh [Bun](https://bun.sh) dan Docker.
+
+```sh
+cp .env.example .env.local   # isi BETTER_AUTH_SECRET dengan: openssl rand -base64 32
+make install
+make db-up
+make db-migrate
+make dev
+```
+
+`make help` menampilkan semua perintah. Jalankan `make check` sebelum push. `make test-e2e` memakai database `planner_test`, jadi data lokal tidak tersentuh.
+
+Tanpa SMTP, link reset password dicetak ke terminal saat `make dev`.
+
+## Akses
+
+| Akses | Lihat | Ubah tugas, budget, vendor, tamu | Ubah detail, undang anggota, hapus |
+|---|---|---|---|
+| Pemilik | ya | ya | ya |
+| Editor | ya | ya | tidak |
+| Hanya lihat | ya | tidak | tidak |
+
+Anggota diundang lewat link di Pengaturan. Link berlaku 7 hari untuk satu orang.
+
+## Import tamu
+
+File CSV dengan baris pertama berisi nama kolom. Hanya `Nama` yang wajib; kolom lain: `Grup`, `Pihak`, `Jumlah`, `Telepon`, `RSVP`, `Catatan`. Export dulu untuk mendapat contoh format.
+
+## Deploy ke Vercel dan Neon
+
+1. Buat database Neon di region Singapore.
+2. Isi environment variable di Vercel: `DATABASE_URL` (URL pooled), `BETTER_AUTH_SECRET` (buat baru), `BETTER_AUTH_URL` (domain aplikasi), dan `SMTP_*`. Tanpa SMTP, reset password tidak mengirim email.
+3. Simpan URL Neon direct sebagai `DATABASE_URL` di `.env.production`, lalu jalankan `make db-migrate ENV_FILE=.env.production`.
+4. Hubungkan repo ke Vercel dan deploy.
+
+## Struktur kode
+
+- `shared/`: aturan yang dipakai browser dan server (schema Zod, hitungan budget, checklist, CSV)
+- `server/db/schema.ts`: tabel database
+- `server/utils/access.ts`: cek keanggotaan; setiap handler `/api/weddings/[id]` wajib memanggil `requireMember`
+- `server/utils/resources.ts`: daftar tabel yang dilayani API CRUD
+- `app/pages/`: halaman
