@@ -47,13 +47,13 @@ export default defineEventHandler(async (event) => {
   let failed = 0;
   for (const memberships of Map.groupBy(people, (p) => p.userId).values()) {
     const { userId, name, email } = memberships[0]!;
-    const text = buildReminder(memberships, items, now, process.env.BETTER_AUTH_URL ?? "");
-    if (!text) continue;
+    const sections = buildReminder(memberships, items, now);
+    if (!sections.length) continue;
     // Claim first: Vercel may run the same job twice.
     const claimed = await db.insert(reminderSends).values({ userId, sentOn: now }).onConflictDoNothing().returning();
     if (!claimed.length) continue;
     try {
-      await sendMail(email, "Pengingat persiapan pernikahan", `Halo ${name},\n\n${text}`);
+      await sendMail(email, reminderEmail({ origin: process.env.BETTER_AUTH_URL ?? "", name }, sections));
       sent++;
     } catch (error) {
       failed++;

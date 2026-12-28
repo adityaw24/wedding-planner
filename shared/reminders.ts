@@ -4,6 +4,12 @@ import { addDays } from "./dates";
 type Member = { weddingId: string; weddingTitle: string; userId: string; role: Role };
 type Item = { weddingId: string; title: string; dueDate: string; assigneeId?: string | null };
 
+export type ReminderSection = {
+  weddingId: string;
+  title: string;
+  groups: { heading: string; late: boolean; items: string[] }[];
+};
+
 /** Days from today to the due date, and the heading used in the email. */
 const MOMENTS = [
   { offset: -1, heading: "Terlewat kemarin" },
@@ -19,16 +25,14 @@ function concerns(member: Member, item: Item) {
   return item.assigneeId ? item.assigneeId === member.userId : member.role !== "viewer";
 }
 
-/** Email text for one person across all their weddings, or null when nothing is due. */
-export function buildReminder(memberships: Member[], items: Item[], today: string, origin: string) {
-  const sections = memberships.flatMap((member) => {
+/** What one person should be reminded of, per wedding. Empty when nothing is due. */
+export function buildReminder(memberships: Member[], items: Item[], today: string): ReminderSection[] {
+  return memberships.flatMap((member) => {
     const mine = items.filter((item) => concerns(member, item));
-    const lines = MOMENTS.flatMap(({ offset, heading }) => {
-      const due = mine.filter((item) => item.dueDate === addDays(today, offset));
-      return due.length ? [`${heading}:`, ...due.map((item) => `- ${item.title}`), ""] : [];
+    const groups = MOMENTS.flatMap(({ offset, heading }) => {
+      const due = mine.filter((item) => item.dueDate === addDays(today, offset)).map((item) => item.title);
+      return due.length ? [{ heading, late: offset < 0, items: due }] : [];
     });
-    return lines.length ? [member.weddingTitle, "", ...lines, `Buka: ${origin}/w/${member.weddingId}`, ""] : [];
+    return groups.length ? [{ weddingId: member.weddingId, title: member.weddingTitle, groups }] : [];
   });
-  if (!sections.length) return null;
-  return [...sections, "Pengingat bisa dimatikan di halaman Pengaturan."].join("\n");
 }

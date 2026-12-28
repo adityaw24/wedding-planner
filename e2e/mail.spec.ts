@@ -36,7 +36,13 @@ test("reminders reach the right people once, and can be turned off", async ({ pl
 test("password reset email leads to a new password", async ({ playwright, page }) => {
   const { request, email } = await signUp(playwright, "Rani");
   await request.post("/api/auth/request-password-reset", { data: { email } });
-  await page.goto(await linkIn(email, "reset-password"));
+  const link = await linkIn(email, "reset-password");
+  const inbox: { to: string; subject: string; html: string }[] = await (await fetch("http://127.0.0.1:3126")).json();
+  const { html } = inbox.find((mail) => mail.to === email && mail.subject === "Atur ulang password")!;
+  expect(html).toContain(`href="${link.replaceAll("&", "&amp;")}"`);
+  const image = await request.get(/<img src="([^"]+)"/.exec(html)![1]!);
+  expect(image.headers()["content-type"]).toBe("image/png");
+  await page.goto(link);
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Password baru", { exact: true }).fill("password-baru-2");
   await page.getByRole("button", { name: "Simpan password" }).click();

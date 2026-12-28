@@ -5,6 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { safeNext } from "../../shared/redirect";
 import { INVITE_HEADER, isAllowedEmail } from "../../shared/signup";
 import * as schema from "../db/schema";
+import type { Email } from "./emails";
 
 /** New accounts need a listed email or a valid invite link. */
 async function maySignUp(email: string, inviteToken: string | null | undefined) {
@@ -15,10 +16,10 @@ async function maySignUp(email: string, inviteToken: string | null | undefined) 
 }
 
 /** Not awaited by the request, so response time does not reveal whether an email is registered. */
-function mailInBackground(user: { name: string; email: string }, subject: string, text: string) {
+function mailInBackground(to: string, email: Email) {
   waitUntil(
-    sendMail(user.email, subject, `Halo ${user.name},\n\n${text}`)
-      .catch((err: unknown) => console.error(`mail: "${subject}" failed`, err instanceof Error ? err.message : err)),
+    sendMail(to, email)
+      .catch((err: unknown) => console.error(`mail: "${email.subject}" failed`, err instanceof Error ? err.message : err)),
   );
 }
 
@@ -40,18 +41,12 @@ function create() {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, token }) => {
         const link = `${baseURL}/reset-password?token=${encodeURIComponent(token)}`;
-        mailInBackground(
-          user, "Atur ulang password",
-          `Buka link ini untuk membuat password baru (berlaku 1 jam):\n${link}\n\nAbaikan email ini kalau kamu tidak memintanya.`,
-        );
+        mailInBackground(user.email, resetPasswordEmail({ origin: baseURL, name: user.name }, link));
       },
       // The page answers the same way for a taken email, so the owner of that email is told here instead.
       onExistingUserSignUp: async ({ user }) => {
         if (user.emailVerified) {
-          mailInBackground(
-            user, "Kamu sudah punya akun",
-            `Ada yang mencoba mendaftar dengan email ini, padahal akunnya sudah ada.\n\nMasuk: ${baseURL}/masuk\nLupa password: ${baseURL}/lupa-password\n\nAbaikan email ini kalau itu bukan kamu.`,
-          );
+          mailInBackground(user.email, existingAccountEmail({ origin: baseURL, name: user.name }));
         } else {
           waitUntil(useAuth().api.sendVerificationEmail({ body: { email: user.email, callbackURL: "/" } })
             .catch((err: unknown) => console.error("mail: verification failed", err instanceof Error ? err.message : err)));
@@ -65,10 +60,7 @@ function create() {
         // Our own page, so problems such as an expired link are explained there.
         const next = safeNext(new URL(url).searchParams.get("callbackURL"));
         const link = `${baseURL}/verifikasi?${new URLSearchParams({ token, ...(next !== "/" && { next }) })}`;
-        mailInBackground(
-          user, "Verifikasi email kamu",
-          `Buka link ini untuk mengaktifkan akun Wedding Planner (berlaku 24 jam):\n${link}\n\nAbaikan email ini kalau kamu tidak mendaftar.`,
-        );
+        mailInBackground(user.email, verificationEmail({ origin: baseURL, name: user.name }, link));
       },
     },
     hooks: {

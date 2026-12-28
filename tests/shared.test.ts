@@ -4,6 +4,7 @@ import { buildChecklist, CHECKLIST_TEMPLATE } from "../shared/checklist";
 import { csvToGuests, guestsToCsv, parseCsv, type GuestRow } from "../shared/csv";
 import { addDays, daysBetween, today } from "../shared/dates";
 import { reconcile, type LocalGuest, type RemoteGuest } from "../shared/invitation";
+import { reminderEmail, verificationEmail } from "../server/utils/emails";
 import { isPublicAddress } from "../server/utils/public-address";
 import { buildReminder } from "../shared/reminders";
 import { safeNext } from "../shared/redirect";
@@ -102,27 +103,27 @@ describe("reminders", () => {
   const owner = { weddingId: "w1", weddingTitle: "Rani & Bayu", userId: "u1", role: "owner" as const };
   const viewer = { ...owner, userId: "u2", role: "viewer" as const };
   const now = "2027-01-10";
-  const text = (member: typeof owner | typeof viewer, items: Parameters<typeof buildReminder>[1]) =>
-    buildReminder([member], items, now, "https://x.test");
+  const titles = (member: typeof owner | typeof viewer, items: Parameters<typeof buildReminder>[1]) =>
+    buildReminder([member], items, now).flatMap((s) => s.groups.flatMap((g) => g.items));
 
   test("only sends on the chosen days", () => {
     for (const dueDate of ["2027-01-09", "2027-01-10", "2027-01-11", "2027-01-17"]) {
-      expect(text(owner, [{ weddingId: "w1", title: "A", dueDate }])).toContain("- A");
+      expect(titles(owner, [{ weddingId: "w1", title: "A", dueDate }])).toEqual(["A"]);
     }
     for (const dueDate of ["2027-01-08", "2027-01-12", "2027-01-16", "2027-01-18"]) {
-      expect(text(owner, [{ weddingId: "w1", title: "A", dueDate }])).toBeNull();
+      expect(titles(owner, [{ weddingId: "w1", title: "A", dueDate }])).toEqual([]);
     }
   });
   test("assigned tasks go to the assignee, the rest to owner and editors", () => {
     const assigned = [{ weddingId: "w1", title: "A", dueDate: now, assigneeId: "u2" }];
-    expect(text(viewer, assigned)).toContain("- A");
-    expect(text(owner, assigned)).toBeNull();
+    expect(titles(viewer, assigned)).toEqual(["A"]);
+    expect(titles(owner, assigned)).toEqual([]);
     const unassigned = [{ weddingId: "w1", title: "A", dueDate: now, assigneeId: null }];
-    expect(text(viewer, unassigned)).toBeNull();
-    expect(text(owner, unassigned)).toContain("https://x.test/w/w1");
+    expect(titles(viewer, unassigned)).toEqual([]);
+    expect(titles(owner, unassigned)).toEqual(["A"]);
   });
   test("never includes another wedding", () => {
-    expect(text(owner, [{ weddingId: "w2", title: "A", dueDate: now }])).toBeNull();
+    expect(titles(owner, [{ weddingId: "w2", title: "A", dueDate: now }])).toEqual([]);
   });
 });
 
@@ -179,4 +180,17 @@ test("only public addresses may be contacted", () => {
     console.log(JSON.stringify([...cases.allowed.filter((a) => !isPublicAddress(a)), ...cases.refused.filter(isPublicAddress)]));`;
   const run = Bun.spawnSync(["node", "--input-type=module", "-e", script]);
   expect(JSON.parse(run.stdout.toString())).toEqual([]);
+});
+
+test("emails escape what people typed and carry the link in both versions", () => {
+  const person = { origin: "https://x.test", name: "<img src=x>" };
+  const link = "https://x.test/verifikasi?token=a&next=%2Fgabung%2Fb";
+  const mail = verificationEmail(person, link);
+  expect(mail.text).toContain(link);
+  expect(mail.html).toContain(`href="${link.replace("&", "&amp;")}"`);
+  expect(mail.html).not.toContain("<img src=x>");
+
+  const reminder = reminderEmail(person, [{ weddingId: "w1", title: "Rani & <b>Bayu</b>", groups: [{ heading: "Hari ini", late: false, items: ["<script>x</script>"] }] }]);
+  expect(reminder.html).not.toMatch(/<script|<b>/);
+  expect(reminder.text).toContain("https://x.test/w/w1");
 });

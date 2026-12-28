@@ -1,4 +1,5 @@
 import { createTransport } from "nodemailer";
+import type { Email } from "./emails";
 
 export function mailConfigured() {
   const { SMTP_HOST, SMTP_USER, SMTP_PASS } = process.env;
@@ -6,7 +7,7 @@ export function mailConfigured() {
 }
 
 /** SMTP is optional. Without it, no email goes out and a warning is logged. */
-export async function sendMail(to: string, subject: string, text: string) {
+export async function sendMail(to: string, { subject, text, html }: Email) {
   const { SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
   if (!mailConfigured()) {
     console.warn(`mail: SMTP is not configured, "${subject}" was not sent`);
@@ -22,5 +23,5 @@ export async function sendMail(to: string, subject: string, text: string) {
     secure: port === 465,
     requireTLS: port !== 465,
     auth: { user: SMTP_USER, pass: SMTP_PASS },
-  }).sendMail({ from: { name: "Wedding Planner", address: SMTP_FROM || SMTP_USER! }, to, subject, text });
+  }).sendMail({ from: { name: "Wedding Planner", address: SMTP_FROM || SMTP_USER! }, to, subject, text, html });
 }
