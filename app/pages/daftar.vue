@@ -22,10 +22,10 @@ async function submit() {
 </script>
 
 <template>
-  <AuthShell v-if="sent" title="Cek email kamu">
+  <AuthShell v-if="sent" title="Cek email kamu" back @back="sent = false">
     <CheckEmail :email="state.email" :next="next" />
   </AuthShell>
-  <AuthShell v-else title="Buat akun">
+  <AuthShell v-else title="Buat akun" back @back="navigateTo({ path: '/masuk', query: route.query })">
     <UForm :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
       <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
       <UFormField label="Nama" name="name">

@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { expect, type APIRequestContext, type Playwright } from "@playwright/test";
+import { expect, type APIRequestContext, type Playwright, type Page } from "@playwright/test";
 
 export const baseURL = "http://localhost:3100";
 export const password = "rahasia-panjang-1";
@@ -42,3 +42,33 @@ export async function createWedding(request: APIRequestContext, useTemplate = fa
   expect(response.status(), await response.text()).toBe(201);
   return (await response.json()).id as string;
 }
+
+/** Texts that are hard to read against the color behind them (WCAG AA). Text over pictures is skipped. */
+export const lowContrast = (page: Page) => page.evaluate(() => {
+  const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  const paint = (colors: string[]) => {
+    canvas.clearRect(0, 0, 1, 1);
+    for (const color of colors) { canvas.fillStyle = color; canvas.fillRect(0, 0, 1, 1); }
+    return [...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3);
+  };
+  const luminance = (rgb: number[]) => {
+    const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const found = new Set<string>();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const text = walker.currentNode.textContent!.trim();
+    const el = walker.currentNode.parentElement!;
+    const style = getComputedStyle(el);
+    if (!text || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest("script, style, .sr-only, :disabled, [aria-disabled=true]")) continue;
+    const layers: string[] = [];
+    for (let up: Element | null = el; up; up = up.parentElement) layers.unshift(getComputedStyle(up).backgroundColor);
+    const [a, b] = [luminance(paint(["white", ...layers])), luminance(paint(["white", ...layers, style.color]))];
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const size = parseFloat(style.fontSize);
+    const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5)) found.add(`"${text.slice(0, 40)}" ${ratio.toFixed(2)}`);
+  }
+  return [...found];
+});

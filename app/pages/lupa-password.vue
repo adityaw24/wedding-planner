@@ -15,7 +15,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthShell title="Lupa password" description="Kami kirim link untuk membuat password baru.">
+  <AuthShell title="Lupa password" description="Kami kirim link untuk membuat password baru." back @back="navigateTo('/masuk')">
     <UAlert v-if="sent" color="success" variant="subtle" title="Kalau email itu terdaftar, link sudah dikirim. Cek kotak masuk dan spam." />
     <UForm v-else :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
       <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
@@ -24,6 +24,5 @@ async function submit() {
       </UFormField>
       <UButton type="submit" block size="lg" loading-auto>Kirim link</UButton>
     </UForm>
-    <ULink to="/masuk" class="mt-6 inline-block text-sm text-primary">Kembali ke halaman masuk</ULink>
   </AuthShell>
 </template>

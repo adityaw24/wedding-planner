@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { BudgetItem, Guest, Payment, Task } from "~/types";
+import type { BudgetItem, Gift, Guest, Payment, RundownItem, Task, Vendor } from "~/types";
 import { summarizeBudget } from "~~/shared/budget";
 import { today } from "~~/shared/dates";
 
@@ -8,7 +8,10 @@ const tasks = useResource<Task>("tasks");
 const budget = useResource<BudgetItem>("budget");
 const payments = useResource<Payment>("payments");
 const guests = useResource<Guest>("guests");
-const error = computed(() => tasks.error.value ?? budget.error.value ?? payments.error.value ?? guests.error.value);
+const vendors = useResource<Vendor>("vendors");
+const rundown = useResource<RundownItem>("rundown");
+const gifts = useResource<Gift>("gifts");
+const error = computed(() => [tasks, budget, payments, guests, vendors, rundown, gifts].map((r) => r.error.value).find(Boolean));
 
 const now = today();
 const money = computed(() => summarizeBudget(budget.items.value, payments.items.value));
@@ -16,47 +19,43 @@ const openTasks = computed(() => tasks.items.value.filter((t) => !t.done));
 const duePayments = computed(() =>
   payments.items.value.filter((p) => !p.paidOn).sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")).slice(0, 5),
 );
-const budgetBar = computed(() => [
-  { label: "Dibayar", value: money.value.paid, text: formatRupiah(money.value.paid), tone: "strong" as const },
-  { label: "Belum dibayar", value: money.value.unpaid, text: formatRupiah(money.value.unpaid), tone: "soft" as const },
-]);
 const left = computed(() => (wedding.value?.totalBudget ?? 0) - money.value.committed);
-const doneCount = computed(() => tasks.items.value.length - openTasks.value.length);
-const taskBar = computed(() => [
-  { label: "Selesai", value: doneCount.value, text: String(doneCount.value), tone: "strong" as const },
-  { label: "Terbuka", value: openTasks.value.length, text: String(openTasks.value.length), tone: "rest" as const },
-]);
-const coming = computed(() => guests.items.value.reduce((sum, g) => sum + comingCount(g), 0));
+const tiles = computed(() => {
+  const total = tasks.items.value.length;
+  const done = total - openTasks.value.length;
+  const coming = guests.items.value.reduce((sum, g) => sum + comingCount(g), 0);
+  const invited = guests.items.value.reduce((sum, g) => sum + g.pax, 0);
+  const active = vendors.items.value.filter((v) => v.status !== "rejected");
+  const booked = active.filter((v) => v.status === "booked").length;
+  const start = rundown.items.value.map((r) => r.startTime).sort()[0];
+  const assigned = rundown.items.value.filter((r) => r.personInCharge).length;
+  const ready = gifts.items.value.filter((g) => g.status !== "planned").length;
+  return [
+    { tone: "tugas" as const, icon: "i-lucide-list-checks", label: "Tugas selesai", value: `${done} dari ${total}`, sub: `${openTasks.value.length} tugas masih terbuka`, done, total },
+    {
+      tone: "budget" as const, icon: "i-lucide-wallet", label: left.value < 0 ? "Lewat anggaran" : "Sisa anggaran", value: formatRupiah(Math.abs(left.value)),
+      sub: `${formatRupiah(money.value.paid)} dibayar, ${formatRupiah(money.value.unpaid)} belum`, done: money.value.paid, total: money.value.committed,
+    },
+    { tone: "vendor" as const, icon: "i-lucide-store", label: "Vendor deal", value: String(booked), sub: `dari ${active.length} vendor`, done: booked, total: active.length },
+    { tone: "tamu" as const, icon: "i-lucide-users", label: "Tamu hadir", value: String(coming), sub: `dari ${invited} orang diundang`, done: coming, total: invited },
+    {
+      tone: "rundown" as const, icon: "i-lucide-clock", label: "Rundown", value: start ? start.slice(0, 5).replace(":", ".") : "Kosong",
+      sub: start ? `mulai, ${rundown.items.value.length} acara` : "Susun acara hari H", done: assigned, total: rundown.items.value.length,
+    },
+    { tone: "seserahan" as const, icon: "i-lucide-gift", label: "Seserahan siap", value: String(ready), sub: `dari ${gifts.items.value.length} barang`, done: ready, total: gifts.items.value.length },
+  ];
+});
 </script>
 
 <template>
   <PageShell title="Ringkasan" :error="error">
-    <WeddingHero v-if="wedding" :title="wedding.title" :date="wedding.weddingDate" :venue="wedding.venue" />
-    <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
-      <NuxtLink :to="`/w/${id}/tugas`" class="sheet block p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-4">
-          <h2 class="text-muted">Tugas selesai</h2>
-          <span class="grid size-10 place-items-center rounded-xl" :class="PAGE_TONES.tugas"><UIcon name="i-lucide-list-checks" class="size-5" /></span>
-        </div>
-        <p class="mt-1 mb-5 font-display text-3xl text-highlighted">{{ doneCount }} dari {{ tasks.items.value.length }}</p>
-        <BarMeter :segments="taskBar" />
-      </NuxtLink>
-      <NuxtLink :to="`/w/${id}/budget`" class="sheet block p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-4">
-          <h2 class="text-muted">{{ left < 0 ? "Lewat anggaran" : "Sisa anggaran" }}</h2>
-          <span class="grid size-10 place-items-center rounded-xl" :class="PAGE_TONES.budget"><UIcon name="i-lucide-wallet" class="size-5" /></span>
-        </div>
-        <p class="mt-1 mb-5 font-display text-3xl" :class="left < 0 ? 'text-error' : 'text-highlighted'">{{ formatRupiah(Math.abs(left)) }}</p>
-        <BarMeter :segments="budgetBar" />
-      </NuxtLink>
-      <NuxtLink :to="`/w/${id}/tamu`" class="sheet block p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-4">
-          <h2 class="text-muted">Tamu hadir</h2>
-          <span class="grid size-10 place-items-center rounded-xl" :class="PAGE_TONES.tamu"><UIcon name="i-lucide-users" class="size-5" /></span>
-        </div>
-        <p class="mt-1 mb-5 font-display text-3xl text-highlighted">{{ coming }} orang</p>
-        <BarMeter :segments="rsvpSegments(guests.items.value)" />
-      </NuxtLink>
+    <!-- Countdown with the two main tiles beside it, then the other four in a row. -->
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-12">
+      <WeddingHero v-if="wedding" class="col-span-full xl:col-span-8 xl:row-span-2" :title="wedding.title" :date="wedding.weddingDate" :venue="wedding.venue" />
+      <StatTile
+        v-for="(tile, i) in tiles" :key="tile.tone" v-bind="tile" :to="`/w/${id}/${tile.tone}`"
+        :class="i < 2 ? 'max-sm:col-span-full xl:col-span-4' : 'xl:col-span-3'"
+      />
     </div>
     <section v-if="wedding && openTasks.length" class="sheet p-5 sm:p-6">
       <div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-4">
@@ -66,7 +65,7 @@ const coming = computed(() => guests.items.value.reduce((sum, g) => sum + coming
       <MonthPath :tasks="tasks.items.value" :from="now" :wedding-date="wedding.weddingDate" />
     </section>
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-      <section class="sheet p-5 sm:p-6">
+      <section class="toned tone-tugas sheet p-5 sm:p-6">
         <h2 class="font-display text-xl text-highlighted">Tugas terdekat</h2>
         <p v-if="!openTasks.length" class="mt-3 text-muted">Tidak ada tugas terbuka.</p>
         <ul v-else class="mt-3 space-y-4">
@@ -79,7 +78,7 @@ const coming = computed(() => guests.items.value.reduce((sum, g) => sum + coming
           </li>
         </ul>
       </section>
-      <section class="sheet p-5 sm:p-6">
+      <section class="toned tone-budget sheet p-5 sm:p-6">
         <h2 class="font-display text-xl text-highlighted">Pembayaran berikutnya</h2>
         <p v-if="!duePayments.length" class="mt-3 text-muted">Tidak ada pembayaran tertunda.</p>
         <ul v-else class="mt-3 space-y-4">

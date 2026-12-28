@@ -10,11 +10,11 @@ const me = useMe();
 const send = useApi();
 const { data: weddings, error } = await useFetch<Summary[]>("/api/weddings", { default: () => [] });
 
-const figures = (w: Summary) => [
-  { label: "Tugas selesai", icon: "i-lucide-list-checks", page: "tugas" as const, value: String(w.tasksDone), of: `dari ${w.tasks} tugas` },
-  { label: "Sudah dibayar", icon: "i-lucide-wallet", page: "budget" as const, value: formatRupiah(w.paid), of: `dari anggaran ${formatRupiah(w.totalBudget)}` },
-  { label: "Vendor deal", icon: "i-lucide-store", page: "vendor" as const, value: String(w.vendorsBooked), of: `dari ${w.vendors} vendor` },
-  { label: "Tamu hadir", icon: "i-lucide-users", page: "tamu" as const, value: String(w.coming), of: `dari ${w.invited} orang diundang` },
+const tiles = (w: Summary) => [
+  { tone: "tugas" as const, icon: "i-lucide-list-checks", label: "Tugas selesai", value: `${w.tasksDone} dari ${w.tasks}`, sub: `${w.tasks - w.tasksDone} tugas masih terbuka`, done: w.tasksDone, total: w.tasks },
+  { tone: "budget" as const, icon: "i-lucide-wallet", label: "Sudah dibayar", value: formatRupiah(w.paid), sub: `dari anggaran ${formatRupiah(w.totalBudget)}`, done: w.paid, total: w.totalBudget },
+  { tone: "vendor" as const, icon: "i-lucide-store", label: "Vendor deal", value: String(w.vendorsBooked), sub: `dari ${w.vendors} vendor`, done: w.vendorsBooked, total: w.vendors },
+  { tone: "tamu" as const, icon: "i-lucide-users", label: "Tamu hadir", value: String(w.coming), sub: `dari ${w.invited} orang diundang`, done: w.coming, total: w.invited },
 ];
 
 const open = ref(false);
@@ -55,21 +55,15 @@ async function signOut() {
       </div>
       <ul v-else class="mt-6 grid grid-cols-1 gap-x-6 gap-y-10" :class="{ 'xl:grid-cols-2': weddings.length > 1 }">
         <li v-for="wedding in weddings" :key="wedding.id">
-          <NuxtLink :to="`/w/${wedding.id}`" class="block rounded-3xl outline-offset-4 outline-primary focus-visible:outline-2">
-            <WeddingHero :title="wedding.title" :date="wedding.weddingDate" :venue="wedding.venue" :large="weddings.length === 1" />
-          </NuxtLink>
-          <ul class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" :class="{ 'xl:grid-cols-4': weddings.length === 1 }">
-            <li v-for="figure in figures(wedding)" :key="figure.page">
-              <NuxtLink :to="`/w/${wedding.id}/${figure.page}`" class="flex h-full items-start justify-between gap-4 rounded-2xl p-5 outline-offset-4 outline-primary hover:brightness-95 focus-visible:outline-2" :class="PAGE_TONES[figure.page]">
-                <span class="min-w-0">
-                  <span class="block font-medium">{{ figure.label }}</span>
-                  <span class="mt-1 block font-display text-4xl">{{ figure.value }}</span>
-                  <span class="mt-1 block text-sm">{{ figure.of }}</span>
-                </span>
-                <UIcon :name="figure.icon" class="size-7 shrink-0" />
-              </NuxtLink>
-            </li>
-          </ul>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4" :class="{ 'xl:grid-cols-12': weddings.length === 1 }">
+            <NuxtLink :to="`/w/${wedding.id}`" class="col-span-full rounded-3xl outline-offset-4 outline-primary focus-visible:outline-2" :class="{ 'xl:col-span-8 xl:row-span-2': weddings.length === 1 }">
+              <WeddingHero class="h-full" :title="wedding.title" :date="wedding.weddingDate" :venue="wedding.venue" :large="weddings.length === 1" />
+            </NuxtLink>
+            <StatTile
+              v-for="(tile, i) in tiles(wedding)" :key="tile.tone" v-bind="tile" :to="`/w/${wedding.id}/${tile.tone}`"
+              :class="[i < 2 ? 'max-sm:col-span-full' : '', weddings.length > 1 ? '' : i < 2 ? 'xl:col-span-4' : 'xl:col-span-6']"
+            />
+          </div>
           <p v-if="wedding.role !== 'owner'" class="mt-2 px-2 text-sm text-muted">Akses: {{ ROLE_LABELS[wedding.role] }}</p>
         </li>
       </ul>

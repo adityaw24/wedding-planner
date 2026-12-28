@@ -7,6 +7,7 @@ import { reconcile, type LocalGuest, type RemoteGuest } from "../shared/invitati
 import { reminderEmail, verificationEmail } from "../server/utils/emails";
 import { isPublicAddress } from "../server/utils/public-address";
 import { buildReminder } from "../shared/reminders";
+import { currentSlot } from "../shared/rundown";
 import { safeNext } from "../shared/redirect";
 import { guestSchema, vendorSchema } from "../shared/schemas";
 
@@ -79,6 +80,13 @@ describe("schemas", () => {
   test("a partial update only contains the fields that were sent", () => {
     expect(guestSchema.partial().parse({ pax: 3 })).toEqual({ pax: 3 });
   });
+});
+
+test("the current rundown item follows the clock", () => {
+  const slots = [{ startTime: "08:00", endTime: "09:00" }, { startTime: "10:00", endTime: null }, { startTime: "22:00", endTime: "01:00" }];
+  const at = (now: string) => currentSlot(slots, now);
+  expect(["07:59", "08:00", "08:59", "09:00", "10:00", "21:59", "23:30"].map(at)).toEqual([-1, 0, 0, -1, 1, 1, 2]);
+  expect(currentSlot([], "08:00")).toBe(-1);
 });
 
 describe("reminders", () => {

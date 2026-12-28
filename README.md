@@ -1,6 +1,6 @@
 # Wedding Planner
 
-Aplikasi untuk mengatur persiapan pernikahan bersama pasangan, keluarga, atau WO: tugas, budget, vendor, dan tamu. Satu akun bisa punya beberapa pernikahan, dan data tiap pernikahan terpisah.
+Aplikasi untuk mengatur persiapan pernikahan bersama pasangan, keluarga, atau WO: tugas, budget, vendor, tamu, rundown, dan seserahan. Satu akun bisa punya beberapa pernikahan, dan data tiap pernikahan terpisah.
 
 **Stack:** Nuxt 4, Nuxt UI 4, Better Auth, Drizzle, Postgres (Docker di lokal, Neon di produksi), Bun, Vercel.
 
@@ -24,13 +24,17 @@ Setelah daftar, akun baru aktif setelah link di email verifikasi dibuka. Tanpa S
 
 ## Akses
 
-| Akses | Lihat | Ubah tugas, budget, vendor, tamu | Ubah detail, undang anggota, hapus |
+| Akses | Lihat | Ubah isi (tugas, budget, vendor, tamu, rundown, seserahan) | Ubah detail, undang anggota, hapus |
 |---|---|---|---|
 | Pemilik | ya | ya | ya |
 | Editor | ya | ya | tidak |
 | Hanya lihat | ya | tidak | tidak |
 
 Anggota diundang lewat link di Pengaturan. Link berlaku 7 hari untuk satu orang.
+
+## Rundown
+
+Pemilik dan editor bisa membuat link rundown untuk keluarga dan vendor. Link terbuka tanpa akun dan hanya menampilkan rundown, nama pernikahan, tanggal, dan tempat. Link berlaku sampai dimatikan.
 
 ## Pengingat email
 

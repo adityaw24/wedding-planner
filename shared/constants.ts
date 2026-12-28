@@ -1,11 +1,15 @@
 export const ROLES = ["owner", "editor", "viewer"] as const;
 export const VENDOR_STATUSES = ["considering", "contacted", "booked", "rejected"] as const;
 export const GUEST_SIDES = ["bride", "groom", "both"] as const;
+export const GIFT_RECIPIENTS = ["bride", "groom"] as const;
+export const GIFT_STATUSES = ["planned", "bought", "packed"] as const;
 export const RSVP_STATUSES = ["pending", "yes", "no"] as const;
 
 export type Role = (typeof ROLES)[number];
 export type VendorStatus = (typeof VENDOR_STATUSES)[number];
 export type GuestSide = (typeof GUEST_SIDES)[number];
+export type GiftRecipient = (typeof GIFT_RECIPIENTS)[number];
+export type GiftStatus = (typeof GIFT_STATUSES)[number];
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = { owner: "Pemilik", editor: "Editor", viewer: "Hanya lihat" };
@@ -20,6 +24,7 @@ export const GUEST_SIDE_LABELS: Record<GuestSide, string> = {
   groom: "Mempelai pria",
   both: "Keduanya",
 };
+export const GIFT_STATUS_LABELS: Record<GiftStatus, string> = { planned: "Belum dibeli", bought: "Sudah dibeli", packed: "Sudah dikemas" };
 export const RSVP_LABELS: Record<RsvpStatus, string> = { pending: "Belum jawab", yes: "Hadir", no: "Tidak hadir" };
 
 /** Shared by tasks, vendors and budget items. */

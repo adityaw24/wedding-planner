@@ -23,6 +23,11 @@ test("one couple cannot read or change another couple's wedding", async ({ playw
     b.request.post(`/api/weddings/${weddingA}/invites`, { data: { role: "editor" } }),
     b.request.patch(`/api/weddings/${weddingA}`, { data: { title: "x" } }),
     b.request.delete(`/api/weddings/${weddingA}`),
+    b.request.get(`/api/weddings/${weddingA}/rundown`),
+    b.request.get(`/api/weddings/${weddingA}/gifts`),
+    b.request.post(`/api/weddings/${weddingA}/template`, { data: { list: "gifts" } }),
+    b.request.post(`/api/weddings/${weddingA}/rundown-link`),
+    b.request.delete(`/api/weddings/${weddingA}/rundown-link`),
     // Someone else's row reached through your own wedding.
     b.request.patch(`/api/weddings/${weddingB}/guests/${guestA.id}`, { data: { name: "x" } }),
     b.request.delete(`/api/weddings/${weddingB}/guests/${guestA.id}`),

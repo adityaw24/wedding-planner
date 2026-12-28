@@ -72,6 +72,9 @@ test("an account only works after its email is verified", async ({ page, playwri
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Masuk", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Email belum diverifikasi" })).toBeVisible();
+  await page.getByRole("button", { name: "Kembali" }).click();
+  await expect(page.getByLabel("Email")).toHaveValue(email);
+  await page.getByRole("button", { name: "Masuk", exact: true }).click();
   await page.getByRole("button", { name: "Kirim ulang email" }).click();
   await expect(page.getByRole("button", { name: "Email sudah dikirim ulang" })).toBeDisabled();
   await expect.poll(async () => (await mailTo(email, "Verifikasi")).length).toBe(3);

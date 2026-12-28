@@ -19,7 +19,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthShell v-if="unverified" title="Email belum diverifikasi">
+  <AuthShell v-if="unverified" title="Email belum diverifikasi" back @back="unverified = false">
     <CheckEmail :email="state.email" :next="next" />
   </AuthShell>
   <AuthShell v-else title="Masuk">

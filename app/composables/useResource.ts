@@ -1,4 +1,4 @@
-export function useResource<T extends { id: string }>(name: "tasks" | "vendors" | "budget" | "payments" | "guests") {
+export function useResource<T extends { id: string }>(name: "tasks" | "vendors" | "budget" | "payments" | "guests" | "rundown" | "gifts") {
   const id = String(useRoute().params.id);
   const base = `/api/weddings/${id}/${name}`;
   const send = useApi();

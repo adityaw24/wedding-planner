@@ -15,11 +15,11 @@ export const CATEGORY_ICONS: Record<Category, string> = {
 };
 
 const tint = {
-  pink: "bg-kertas-100 text-kertas-700 dark:bg-kertas-700 dark:text-kertas-100",
-  yellow: "bg-kunyit-200 text-kunyit-900 dark:bg-kunyit-300 dark:text-kunyit-950",
-  teal: "bg-toska-100 text-toska-700 dark:bg-toska-600 dark:text-toska-50",
-  orange: "bg-jingga-200 text-jingga-800 dark:bg-jingga-400 dark:text-jingga-950",
-  violet: "bg-anggrek-100 text-anggrek-700 dark:bg-anggrek-600 dark:text-anggrek-50",
+  pink: "bg-mawar-100 text-mawar-800 dark:bg-mawar-300 dark:text-nila-950",
+  yellow: "bg-kunyit-100 text-kunyit-800 dark:bg-kunyit-300 dark:text-nila-950",
+  teal: "bg-mint-100 text-mint-800 dark:bg-mint-300 dark:text-nila-950",
+  orange: "bg-karang-100 text-karang-800 dark:bg-karang-300 dark:text-nila-950",
+  violet: "bg-lila-100 text-lila-800 dark:bg-lila-300 dark:text-nila-950",
 };
 
 /** Decoration only: the icon and the label carry the meaning. */

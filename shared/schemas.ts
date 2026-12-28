@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES, GUEST_SIDES, MAX_IMPORT_ROWS, RSVP_STATUSES, VENDOR_STATUSES } from "./constants";
+import { CATEGORIES, GIFT_RECIPIENTS, GIFT_STATUSES, GUEST_SIDES, MAX_IMPORT_ROWS, RSVP_STATUSES, VENDOR_STATUSES } from "./constants";
 
 // Do not use .default() or .transform() on fields here: updates use .partial(),
 // and a default would overwrite stored values that the request did not mention.
@@ -8,6 +8,9 @@ const optional = (max: number) => z.string().trim().max(max, `Maksimal ${max} ka
 const day = z.iso.date("Tanggal tidak valid");
 const amount = z.number("Isi dengan angka").int("Tanpa desimal").min(0, "Tidak boleh minus").max(1_000_000_000_000, "Terlalu besar");
 const category = z.enum(CATEGORIES, "Pilih kategori");
+// Rendered as a link, so only web addresses: javascript: URLs must not get through.
+const webLink = z.url({ protocol: /^https?$/, error: "Isi dengan link http atau https" }).max(500).nullable().optional();
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Isi jam, misalnya 08:00");
 const reference = z.uuid().nullable().optional();
 
 export const weddingSchema = z.object({
@@ -35,8 +38,7 @@ export const vendorSchema = z.object({
   contactName: optional(120),
   phone: optional(30),
   price: amount.nullable().optional(),
-  // Rendered as a link, so only web addresses: javascript: URLs must not get through.
-  contractUrl: z.url({ protocol: /^https?$/, error: "Isi dengan link http atau https" }).max(500).nullable().optional(),
+  contractUrl: webLink,
   notes: optional(2000),
 });
 
@@ -66,6 +68,25 @@ export const guestSchema = z.object({
   notes: optional(500),
 });
 
+export const rundownSchema = z.object({
+  startTime: time,
+  endTime: time.nullable().optional(),
+  title: required(200),
+  personInCharge: optional(120),
+  location: optional(120),
+  notes: optional(1000),
+});
+
+export const giftSchema = z.object({
+  name: required(120),
+  recipient: z.enum(GIFT_RECIPIENTS),
+  status: z.enum(GIFT_STATUSES),
+  price: amount.nullable().optional(),
+  url: webLink,
+  notes: optional(1000),
+});
+
+export const templateSchema = z.object({ list: z.enum(["rundown", "gifts"]) });
 export const importGuestsSchema = z.object({ guests: z.array(guestSchema).min(1).max(MAX_IMPORT_ROWS) });
 export const reminderSchema = z.object({ enabled: z.boolean() });
 export const inviteSchema = z.object({ role: z.enum(["editor", "viewer"]) });

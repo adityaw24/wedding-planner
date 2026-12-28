@@ -2,7 +2,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   bigint, boolean, check, date, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
-import { GUEST_SIDES, ROLES, RSVP_STATUSES, VENDOR_STATUSES, type Category } from "../../shared/constants";
+import { GIFT_RECIPIENTS, GIFT_STATUSES, GUEST_SIDES, ROLES, RSVP_STATUSES, VENDOR_STATUSES, type Category } from "../../shared/constants";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -71,12 +71,17 @@ export const vendorStatus = pgEnum("vendor_status", VENDOR_STATUSES);
 export const guestSide = pgEnum("guest_side", GUEST_SIDES);
 export const rsvpStatus = pgEnum("rsvp_status", RSVP_STATUSES);
 
+export const giftRecipient = pgEnum("gift_recipient", GIFT_RECIPIENTS);
+export const giftStatus = pgEnum("gift_status", GIFT_STATUSES);
+
 export const weddings = pgTable("weddings", {
   id: id(),
   title: text("title").notNull(),
   weddingDate: date("wedding_date").notNull(),
   venue: text("venue"),
   totalBudget: rupiah("total_budget").notNull().default(0),
+  /** Opens the public rundown page. Null while it is not shared. */
+  rundownToken: text("rundown_token").unique(),
   createdAt: createdAt(),
 }, (t) => [check("weddings_budget_check", sql`${t.totalBudget} >= 0`)]);
 
@@ -184,6 +189,33 @@ export const guests = pgTable("guests", {
   uniqueIndex("guests_invitation_idx").on(t.weddingId, t.invitationId),
   check("guests_pax_check", sql`${t.pax} between 1 and 50`),
 ]);
+
+/** What happens on the wedding day. Times are HH:MM, local to the venue. */
+export const rundownItems = pgTable("rundown_items", {
+  id: id(),
+  weddingId: weddingId(),
+  startTime: text("start_time").notNull(),
+  endTime: text("end_time"),
+  title: text("title").notNull(),
+  /** Free text: often a relative or vendor without an account. */
+  personInCharge: text("person_in_charge"),
+  location: text("location"),
+  notes: text("notes"),
+  createdAt: createdAt(),
+}, (t) => [index("rundown_items_wedding_idx").on(t.weddingId)]);
+
+/** Seserahan: gifts the couple bring each other. */
+export const gifts = pgTable("gifts", {
+  id: id(),
+  weddingId: weddingId(),
+  name: text("name").notNull(),
+  recipient: giftRecipient("recipient").notNull(),
+  status: giftStatus("status").notNull().default("planned"),
+  price: rupiah("price"),
+  url: text("url"),
+  notes: text("notes"),
+  createdAt: createdAt(),
+}, (t) => [index("gifts_wedding_idx").on(t.weddingId), check("gifts_price_check", sql`${t.price} >= 0`)]);
 
 /** Optional connection to a digital invitation, which runs on its own domain. */
 export const invitationLinks = pgTable("invitation_links", {

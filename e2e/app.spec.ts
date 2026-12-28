@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { createWedding, linkIn, password, randomIp, signUp } from "./helpers";
+import { createWedding, linkIn, password, randomIp, signUp, lowContrast } from "./helpers";
 
 test("sign up, create a wedding, then manage tasks, budget and guests", async ({ browser }, info) => {
   const context = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": randomIp() } });
@@ -114,6 +114,7 @@ test("pages fit phone and desktop screens in light and dark", async ({ browser, 
   await add("payments", { budgetItemId: food.id, label: "DP 30%", amount: 14_000_000, dueDate: "2026-01-05", paidOn: "2026-01-04" });
   await add("payments", { budgetItemId: food.id, label: "Pelunasan", amount: 33_500_000, dueDate: "2030-06-01" });
 
+  for (const list of ["rundown", "gifts"]) expect((await request.post(`${base}/template`, { data: { list } })).status()).toBe(201);
   const planner = await signUp(playwright, "Wedding organizer");
   await createWedding(planner.request, true);
   await createWedding(planner.request);
@@ -122,9 +123,11 @@ test("pages fit phone and desktop screens in light and dark", async ({ browser, 
   const screens = {
     phone: { viewport: { width: 375, height: 740 }, colorScheme: "dark" },
     desktop: { viewport: { width: 1280, height: 860 }, colorScheme: "light" },
+    desktopDark: { viewport: { width: 1280, height: 860 }, colorScheme: "dark" },
+    phoneLight: { viewport: { width: 375, height: 740 }, colorScheme: "light" },
     wide: { viewport: { width: 1710, height: 865 }, colorScheme: "dark" },
   } as const;
-  const paths = { ringkasan: "", tugas: "/tugas", budget: "/budget", vendor: "/vendor", tamu: "/tamu", pengaturan: "/pengaturan" };
+  const paths = { ringkasan: "", tugas: "/tugas", budget: "/budget", vendor: "/vendor", tamu: "/tamu", rundown: "/rundown", seserahan: "/seserahan", pengaturan: "/pengaturan" };
   await Promise.all(Object.entries(screens).map(async ([size, options]) => {
     const page = await (await browser.newContext({ storageState, ...options })).newPage();
     const visit = async (name: string, url: string) => {
@@ -142,10 +145,11 @@ test("pages fit phone and desktop screens in light and dark", async ({ browser, 
       expect(overflow, `${size} ${name}`).toBeLessThanOrEqual(0);
       const broken = await page.evaluate(() => [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src));
       expect(broken, `${size} ${name}`).toEqual([]);
+      expect.soft(await lowContrast(page), `contrast on ${size} ${name}`).toEqual([]);
       await page.screenshot({ path: info.outputPath(`${size}-${name}.png`) });
       // The lower half, which scrolls inside the panel.
       await page.evaluate(() => { document.querySelector("[data-slot=body]:has(.sheet)")?.scrollTo(0, 1e6); });
-      if (name === "budget" || name === "tamu") await page.screenshot({ path: info.outputPath(`${size}-${name}-bawah.png`) });
+      if (["ringkasan", "budget", "tamu"].includes(name)) await page.screenshot({ path: info.outputPath(`${size}-${name}-bawah.png`) });
     };
     for (const [name, path] of Object.entries(paths)) await visit(name, `/w/${wedding}${path}`);
     await visit("daftar-pernikahan", "/");

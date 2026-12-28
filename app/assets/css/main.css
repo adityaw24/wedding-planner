@@ -5,70 +5,48 @@
   --font-sans: "Plus Jakarta Sans", sans-serif;
   --font-display: "Gloock", serif;
 
-  /* Kertas: bougainvillea magenta, the main color */
-  --color-kertas-50: #fff1f7;
-  --color-kertas-100: #ffe0ee;
-  --color-kertas-200: #ffc2dd;
-  --color-kertas-300: #ff94c2;
-  --color-kertas-400: #f75fa3;
-  --color-kertas-500: #de2f82;
-  --color-kertas-600: #bd1a69;
-  --color-kertas-700: #9a1455;
-  --color-kertas-800: #7a1446;
-  --color-kertas-900: #5a1036;
-  --color-kertas-950: #360720;
+  /* Nila: cobalt blue, the main color. 950 is the ink on bright fields. */
+  --color-nila-50: #eef0ff;
+  --color-nila-100: #dfe3ff;
+  --color-nila-200: #c3caff;
+  --color-nila-300: #a4aeff;
+  --color-nila-400: #8a97ff;
+  --color-nila-500: #3d4ee6;
+  --color-nila-600: #2f3fd6;
+  --color-nila-700: #2632ad;
+  --color-nila-800: #1f2985;
+  --color-nila-900: #171f61;
+  --color-nila-950: #0b1030;
 
   /* Kunyit: turmeric yellow, for tasks */
   --color-kunyit-50: #fffbe8;
-  --color-kunyit-100: #fff3c2;
-  --color-kunyit-200: #ffe78a;
-  --color-kunyit-300: #ffd84a;
-  --color-kunyit-400: #f9c21a;
-  --color-kunyit-500: #d99e0b;
-  --color-kunyit-600: #a97608;
-  --color-kunyit-700: #80580c;
-  --color-kunyit-800: #5f410f;
-  --color-kunyit-900: #432e0d;
-  --color-kunyit-950: #281a05;
+  --color-kunyit-100: #fff2c2;
+  --color-kunyit-200: #ffe48a;
+  --color-kunyit-300: #ffcf3f;
+  --color-kunyit-400: #f5b914;
+  --color-kunyit-500: #d1980a;
+  --color-kunyit-600: #a27308;
+  --color-kunyit-700: #7a560c;
+  --color-kunyit-800: #5b400f;
+  --color-kunyit-900: #402d0d;
+  --color-kunyit-950: #261904;
 
-  /* Toska: teal, for the budget */
-  --color-toska-50: #e6fafa;
-  --color-toska-100: #c5f2f1;
-  --color-toska-200: #8fe3e2;
-  --color-toska-300: #4fcccd;
-  --color-toska-400: #1fadb1;
-  --color-toska-500: #0d8c92;
-  --color-toska-600: #0a7077;
-  --color-toska-700: #0c595f;
-  --color-toska-800: #0e464b;
-  --color-toska-900: #0d363a;
-  --color-toska-950: #062124;
-
-  /* Jingga: orange, for vendors */
-  --color-jingga-50: #fff4ea;
-  --color-jingga-100: #ffe6d3;
-  --color-jingga-200: #ffcfa8;
-  --color-jingga-300: #ffb27a;
-  --color-jingga-400: #ff9450;
-  --color-jingga-500: #f26a1b;
-  --color-jingga-600: #c94f0c;
-  --color-jingga-700: #9c3c0b;
-  --color-jingga-800: #78300f;
-  --color-jingga-900: #552410;
-  --color-jingga-950: #301206;
-
-  /* Anggrek: orchid violet, for guests */
-  --color-anggrek-50: #f5f1ff;
-  --color-anggrek-100: #ebe3ff;
-  --color-anggrek-200: #d3c3ff;
-  --color-anggrek-300: #b39aff;
-  --color-anggrek-400: #9470f2;
-  --color-anggrek-500: #7446e0;
-  --color-anggrek-600: #5c30c2;
-  --color-anggrek-700: #47259a;
-  --color-anggrek-800: #341d70;
-  --color-anggrek-900: #25164f;
-  --color-anggrek-950: #150b30;
+  /* One bright field per page (300), with a pale and a deep step for small tints. */
+  --color-mint-100: #c9f7e3;
+  --color-mint-300: #4fe0aa;
+  --color-mint-800: #0b5a40;
+  --color-karang-100: #ffe0d6;
+  --color-karang-300: #ff8f70;
+  --color-karang-800: #86270f;
+  --color-lila-100: #e9e1ff;
+  --color-lila-300: #bba5ff;
+  --color-lila-800: #42279a;
+  --color-langit-100: #d6f0ff;
+  --color-langit-300: #74d0ff;
+  --color-langit-800: #0c4a70;
+  --color-mawar-100: #ffe0ee;
+  --color-mawar-300: #ff9cc8;
+  --color-mawar-800: #851a50;
 
   /* Merah: errors and deleting */
   --color-merah-50: #fff1ef;
@@ -76,51 +54,83 @@
   --color-merah-200: #ffc0b8;
   --color-merah-300: #ff9588;
   --color-merah-400: #f7604e;
-  --color-merah-500: #d93a27;
-  --color-merah-600: #b82a19;
-  --color-merah-700: #942214;
+  --color-merah-500: #c22d1b;
+  --color-merah-600: #a62414;
+  --color-merah-700: #8a1f12;
   --color-merah-800: #741e13;
   --color-merah-900: #551710;
   --color-merah-950: #300a06;
 
-  /* Kabut: neutral with a trace of plum */
-  --color-kabut-50: #faf6f9;
-  --color-kabut-100: #f3ecf1;
-  --color-kabut-200: #e5dae2;
-  --color-kabut-300: #cdbdc9;
-  --color-kabut-400: #a491a0;
-  --color-kabut-500: #756372;
-  --color-kabut-600: #5c4c59;
-  --color-kabut-700: #463944;
-  --color-kabut-800: #30262f;
-  --color-kabut-900: #211a21;
-  --color-kabut-950: #150f15;
+  /* Daun: leaf green, for things that are settled */
+  --color-daun-50: #e8fbf1;
+  --color-daun-100: #c9f4dd;
+  --color-daun-200: #97e8bf;
+  --color-daun-300: #5fd99e;
+  --color-daun-400: #3ecb88;
+  --color-daun-500: #0a7348;
+  --color-daun-600: #085f3c;
+  --color-daun-700: #084c31;
+  --color-daun-800: #083b27;
+  --color-daun-900: #072c1e;
+  --color-daun-950: #031810;
+
+  /* Kabut: neutral with a trace of blue */
+  --color-kabut-50: #f6f7fc;
+  --color-kabut-100: #eceef7;
+  --color-kabut-200: #dcdff0;
+  --color-kabut-300: #bfc4dd;
+  --color-kabut-400: #969dbf;
+  --color-kabut-500: #5b6284;
+  --color-kabut-600: #494f6e;
+  --color-kabut-700: #383d58;
+  --color-kabut-800: #262a41;
+  --color-kabut-900: #181b2e;
+  --color-kabut-950: #0d1020;
 }
+
+/* The color of a page. In dark mode everything on the page is derived from it. */
+.toned { --tone: var(--color-nila-400); }
+.tone-tugas { --tone: var(--color-kunyit-300); }
+.tone-budget { --tone: var(--color-mint-300); }
+.tone-vendor { --tone: var(--color-karang-300); }
+.tone-tamu { --tone: var(--color-lila-300); }
+.tone-rundown { --tone: var(--color-langit-300); }
+.tone-seserahan { --tone: var(--color-mawar-300); }
 
 /* Bars must stay apart for color-blind readers; check both modes when changing them. */
 :root {
-  --page: #fdf2f7;
-  --bar-strong: #00808a;
-  --bar-soft: #8fd6d8;
-  --bar-bad: #e0651c;
-  --bar-rest: #eadfe7;
+  --tone: var(--color-nila-400);
+  --bar-strong: #3546dd;
+  --bar-soft: #a9b3ff;
+  --bar-bad: #e0561f;
+  --bar-rest: #dadef2;
 }
-.dark {
-  --page: #1a0e1c;
-  --ui-bg: #2a182d;
-  --ui-bg-muted: #331f37;
-  --ui-bg-elevated: #3e2742;
-  --ui-border: #50354f;
-  --bar-strong: #1fadb1;
-  --bar-soft: #17595f;
-  --bar-bad: #e0651c;
-  --bar-rest: #563f59;
+:root, .toned {
+  --page: oklch(from var(--tone) 0.965 0.022 h);
+}
+.dark, .dark .toned {
+  --page: oklch(from var(--tone) 0.17 0.035 h);
+  --ui-bg: oklch(from var(--tone) 0.25 0.055 h);
+  --ui-bg-muted: oklch(from var(--tone) 0.29 0.06 h);
+  --ui-bg-elevated: oklch(from var(--tone) 0.33 0.065 h);
+  --ui-bg-accented: oklch(from var(--tone) 0.4 0.07 h);
+  --ui-border: oklch(from var(--tone) 0.42 0.075 h);
+  --ui-border-muted: oklch(from var(--tone) 0.36 0.07 h);
+  --ui-border-accented: oklch(from var(--tone) 0.52 0.085 h);
+  --ui-text-muted: var(--ui-color-neutral-300);
+  --ui-text-dimmed: var(--ui-color-neutral-400);
+  --ui-text: var(--ui-color-neutral-100);
+  --ui-primary: var(--tone);
+  --bar-strong: var(--tone);
+  --bar-soft: oklch(from var(--tone) 0.52 0.1 h);
+  --bar-bad: #f0502f;
+  --bar-rest: oklch(from var(--tone) 0.4 0.05 h);
 }
 
 @utility bg-page {
   background-color: var(--page);
 }
 @utility sheet {
-  border-radius: 1rem;
+  border-radius: 1.25rem;
   background-color: var(--ui-bg);
 }

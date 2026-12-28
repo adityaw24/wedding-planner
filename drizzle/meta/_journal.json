@@ -29,6 +29,13 @@
       "when": 1798431134828,
       "tag": "0003_verify_existing_users",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798436113832,
+      "tag": "0004_rundown_and_gifts",
+      "breakpoints": true
     }
   ]
 }

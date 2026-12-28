@@ -40,6 +40,11 @@ for (const viewport of SIZES) {
     const item = await add("budget", { name: "Katering 500 porsi", category: "Katering", planned: 1_245_000_000, actual: 1_347_500_000 });
     await add("payments", { budgetItemId: item.id, label: "Pelunasan tahap kedua", amount: 833_500_000, dueDate: "2030-06-01" });
 
+    for (const list of ["rundown", "gifts"]) expect((await request.post(`${base}/template`, { data: { list } })).status()).toBe(201);
+    await add("rundown", { title: "Penyambutan rombongan keluarga besar mempelai", startTime: "07:45", endTime: "08:00", personInCharge: "Pak Hendra Wijayakusuma", location: "Lobi utama Swiss-Belinn", notes: "Siapkan payung dan pagar ayu di pintu masuk." });
+    await add("gifts", { name: "Perlengkapan ibadah dan perawatan", recipient: "bride", status: "bought", price: 1_250_000, url: "https://example.com/barang" });
+    await request.post(`${base}/rundown-link`);
+    const { rundownToken } = await (await request.get(base)).json();
     const context = await browser.newContext({ storageState: await request.storageState(), viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
     const page = await context.newPage();
     const found: Record<string, string[]> = {};
@@ -54,7 +59,7 @@ for (const viewport of SIZES) {
       await check(name);
     };
     const dialog = async (name: string, button: string, date?: string) => {
-      await page.getByRole("button", { name: button }).click();
+      await page.getByRole("button", { name: button, exact: true }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.waitForTimeout(300);
       await check(`${name}-dialog`);
@@ -76,6 +81,11 @@ for (const viewport of SIZES) {
     await dialog("vendor", "Tambah vendor");
     await visit("tamu", `/w/${wedding}/tamu`);
     await dialog("tamu", "Tambah tamu");
+    await visit("rundown", `/w/${wedding}/rundown`);
+    await dialog("rundown", "Tambah");
+    await visit("seserahan", `/w/${wedding}/seserahan`);
+    await dialog("seserahan", "Tambah");
+    await visit("rundown-publik", `/rundown/${rundownToken}`);
     await visit("pengaturan", `/w/${wedding}/pengaturan`);
     await page.getByRole("button", { name: /sidebar|bilah|menu/i }).first().click();
     await expect(page.getByRole("dialog").getByRole("link", { name: "Pengaturan" })).toBeInViewport();
@@ -87,3 +97,17 @@ for (const viewport of SIZES) {
     expect(found).toEqual({});
   });
 }
+
+test("the sign-in form is fully visible on every kind of screen", async ({ browser }, info) => {
+  for (const [width, height] of [[320, 568], [430, 932], [844, 390], [768, 1024], [1024, 768], [1024, 1366], [1710, 865]] as const) {
+    const page = await (await browser.newContext({ viewport: { width, height } })).newPage();
+    for (const path of ["masuk", "daftar", "lupa-password"]) {
+      await page.goto(`/${path}`);
+      await page.waitForLoadState("networkidle");
+      expect(await problemsOn(page), `${path} ${width}x${height}`).toEqual([]);
+      await page.screenshot({ path: info.outputPath(`auth-${path}-${width}x${height}.png`) });
+      if (path === "masuk" && height > 600) await expect(page.getByRole("link", { name: "Lupa password" })).toBeInViewport({ ratio: 1 });
+    }
+    await page.context().close();
+  }
+});
