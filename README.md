@@ -36,6 +36,10 @@ Anggota diundang lewat link di Pengaturan. Link berlaku 7 hari untuk satu orang.
 
 Pemilik dan editor bisa membuat link rundown untuk keluarga dan vendor. Link terbuka tanpa akun dan hanya menampilkan rundown, nama pernikahan, tanggal, dan tempat. Link berlaku sampai dimatikan.
 
+## Statistik pengunjung
+
+Di Vercel, kunjungan halaman dihitung dengan Vercel Web Analytics. Token, id pernikahan, dan isi setelah `?` dihapus dari alamat sebelum dikirim (`shared/analytics.ts`). Halaman baru dengan token di alamatnya harus ditambahkan di sana.
+
 ## Demo
 
 `/demo` membuka contoh pernikahan dengan data karangan, tanpa akun. Data dibuat otomatis saat pertama dibuka dan disusun ulang bila umurnya lebih dari sehari, supaya tanggalnya selalu masuk akal. Akun demo hanya bisa melihat; semua perubahan ditolak di server.

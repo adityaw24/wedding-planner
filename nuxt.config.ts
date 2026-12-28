@@ -18,5 +18,6 @@ export default defineNuxtConfig({
       meta: [{ name: "robots", content: "noindex, nofollow" }],
     },
   },
+  runtimeConfig: { public: { analytics: !!process.env.VERCEL } },
   typescript: { strict: true },
 });

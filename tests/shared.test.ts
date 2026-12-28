@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { publicUrl } from "../shared/analytics";
 import { summarizeBudget } from "../shared/budget";
 import { buildChecklist, CHECKLIST_TEMPLATE } from "../shared/checklist";
 import { csvToGuests, guestsToCsv, parseCsv, type GuestRow } from "../shared/csv";
@@ -183,4 +184,14 @@ test("emails escape what people typed and carry the link in both versions", () =
   const reminder = reminderEmail(person, [{ weddingId: "w1", title: "Rani & <b>Bayu</b>", groups: [{ heading: "Hari ini", late: false, items: ["<script>x</script>"] }] }]);
   expect(reminder.html).not.toMatch(/<script|<b>/);
   expect(reminder.text).toContain("https://x.test/w/w1");
+});
+
+test("analytics never sees tokens, ids or query strings", () => {
+  const at = (path: string) => publicUrl(`https://planner.example${path}`).replace("https://planner.example", "");
+  expect(at("/")).toBe("/");
+  expect(at("/masuk?next=/gabung/rahasia")).toBe("/masuk");
+  expect(at("/reset-password?token=rahasia#x")).toBe("/reset-password");
+  expect(at("/gabung/rahasia")).toBe("/gabung/[token]");
+  expect(at("/rundown/rahasia")).toBe("/rundown/[token]");
+  expect(at("/w/d3300000-0000-4000-8000-000000000001/tugas")).toBe("/w/[id]/tugas");
 });
