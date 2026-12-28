@@ -32,7 +32,7 @@ async function signOut() {
 
 <template>
   <main class="min-h-dvh bg-page">
-    <div class="w-full p-5 sm:px-8 lg:px-12 lg:py-8">
+    <div class="w-full p-5 max-sm:pt-14 sm:px-8 lg:px-12 lg:py-8">
       <div class="flex items-center justify-between gap-4">
         <p class="font-semibold text-primary">Wedding Planner</p>
         <div class="flex items-center gap-1">

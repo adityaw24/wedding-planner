@@ -29,7 +29,7 @@ const menuOpen = ref(false);
     <!-- The sidebar stays dark in both color modes. -->
     <UDashboardSidebar
       v-model:open="menuOpen"
-      :ui="{ root: 'dark border-none bg-nila-950', content: 'dark bg-nila-950', header: 'h-auto pt-6 pb-4', footer: 'pb-5' }"
+      :ui="{ root: 'dark border-none bg-nila-950', content: 'dark bg-nila-950', header: 'h-auto pt-6 pb-4 max-sm:min-[375px]:pt-14', footer: 'pb-5' }"
     >
       <template #header>
         <NuxtLink :to="`/w/${id}`" class="min-w-0">
@@ -51,7 +51,7 @@ const menuOpen = ref(false);
       </template>
     </UDashboardSidebar>
     <NuxtPage />
-    <nav class="fixed inset-x-0 bottom-0 z-10 flex border-t border-default bg-default pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Menu utama">
+    <nav class="fixed inset-x-0 bottom-0 z-10 flex border-t border-default bg-default px-2 pb-[max(env(safe-area-inset-bottom),0.75rem)] min-[375px]:px-5 lg:hidden" aria-label="Menu utama">
       <NuxtLink
         v-for="page in quick" :key="page.to" :to="page.to" exact-active-class="!text-primary font-semibold"
         class="flex flex-1 flex-col items-center gap-1 py-2.5 text-xs text-muted"

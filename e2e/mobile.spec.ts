@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createWedding, signUp } from "./helpers";
 
-const SIZES = [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 768, height: 1024 }];
+const SIZES = [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 430, height: 932 }, { width: 768, height: 1024 }];
 
 /** What a thumb or a small screen would trip over. Empty when the page is fine. */
 const problemsOn = (page: Page) => page.evaluate((screenWidth) => {
@@ -19,6 +19,19 @@ const problemsOn = (page: Page) => page.evaluate((screenWidth) => {
     if (el.matches("button, a") && !el.closest("p, [data-slot=grid]") && Math.min(box.width, box.height) < 32 && !el.matches("[role=switch], [role=checkbox]")) found.push(`${name(el)} is only ${Math.round(box.width)}x${Math.round(box.height)}`);
     // iPhones zoom in on fields with smaller text.
     if (screenWidth < 768 && el.matches("input:not([type=file]):not([aria-hidden=true]), textarea") && parseFloat(getComputedStyle(el).fontSize) < 16) found.push(`${name(el)} ${el.id} has small text`);
+  }
+  // The camera cutout of recent iPhones covers the middle of the top edge.
+  if (screenWidth >= 375 && screenWidth <= 440) {
+    const covered = (box: DOMRect) => box.width > 1 && box.bottom > 11 && box.top < 50 && box.right > screenWidth / 2 - 63 && box.left < screenWidth / 2 + 63;
+    const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const el = texts.currentNode.parentElement!;
+      if (!texts.currentNode.textContent!.trim() || el.closest("script, style, .sr-only") || !el.checkVisibility()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(texts.currentNode);
+      if ([...range.getClientRects()].some(covered)) found.push(`${name(el)} is under the camera cutout`);
+    }
+    for (const el of root.querySelectorAll("a, button")) if (el.checkVisibility() && covered(el.getBoundingClientRect())) found.push(`${name(el)} is under the camera cutout`);
   }
   return [...new Set(found)];
 }, page.viewportSize()!.width);

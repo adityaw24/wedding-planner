@@ -12,7 +12,7 @@ useHead({ title: () => `${props.title} · Wedding Planner` });
       src="/penjor.svg" alt="" width="720" height="620"
       class="absolute right-0 bottom-0 -z-10 h-[38dvh] w-auto max-w-none max-sm:top-6 max-sm:-right-10 max-sm:bottom-auto max-sm:h-40 md:landscape:right-1/2 md:landscape:h-[58dvh]"
     >
-    <div class="px-6 pt-12 pb-8 text-white sm:mx-auto sm:w-full sm:max-w-lg sm:px-0 sm:pt-[12dvh] md:landscape:mx-0 md:landscape:max-w-none md:landscape:p-8 lg:landscape:p-14">
+    <div class="px-6 pt-14 pb-8 text-white sm:mx-auto sm:w-full sm:max-w-lg sm:px-0 sm:pt-[12dvh] md:landscape:mx-0 md:landscape:max-w-none md:landscape:p-8 lg:landscape:p-14">
       <p class="font-semibold text-kunyit-300">Wedding Planner</p>
       <p class="mt-2 font-display text-2xl leading-tight text-balance min-[360px]:text-3xl max-sm:max-w-3/5 sm:text-5xl md:landscape:mt-4 md:landscape:text-4xl lg:landscape:text-5xl md:landscape:max-w-xl xl:landscape:text-6xl">Dari lamaran sampai sah, semua tercatat.</p>
       <p class="mt-4 hidden max-w-md text-lg sm:block md:max-lg:landscape:hidden">Semua persiapan di satu tempat, dikerjakan bareng pasangan dan keluarga.</p>

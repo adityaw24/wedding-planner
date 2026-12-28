@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{ title: string; tone?: PageName; error?: unknown }>();
 const navbar = computed(() => props.tone
-  ? { root: `relative h-28 overflow-hidden border-none lg:h-40 lg:px-8 ${PAGE_TONES[props.tone]}`, left: "relative", right: "relative", title: "font-display text-2xl font-normal min-[360px]:text-3xl sm:text-4xl lg:text-6xl" }
-  : { root: "h-18 border-none lg:px-8", title: "font-display text-2xl font-normal" });
+  ? { root: `relative h-28 overflow-hidden max-sm:h-32 max-sm:pt-11 border-none lg:h-40 lg:px-8 ${PAGE_TONES[props.tone]}`, left: "relative", right: "relative", title: "font-display text-2xl font-normal min-[360px]:text-3xl sm:text-4xl lg:text-6xl" }
+  : { root: "h-18 border-none max-sm:h-27 max-sm:pt-11 lg:px-8", title: "font-display text-2xl font-normal" });
 </script>
 
 <template>

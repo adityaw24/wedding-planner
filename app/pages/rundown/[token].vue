@@ -9,7 +9,7 @@ useHead({ title: () => (data.value ? `Rundown ${data.value.title}` : "Link tidak
 <template>
   <AuthShell v-if="!data" title="Link tidak berlaku" description="Link rundown ini sudah dimatikan atau diganti. Minta link baru ke pengantin." />
   <main v-else class="toned tone-rundown min-h-dvh bg-page">
-    <div class="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-8">
+    <div class="mx-auto w-full max-w-4xl space-y-6 p-4 max-sm:pt-14 sm:p-8">
       <WeddingHero :title="data.title" :date="data.weddingDate" :venue="data.venue" />
       <div class="flex items-center justify-between">
         <h1 class="font-display text-3xl text-highlighted">Rundown</h1>
