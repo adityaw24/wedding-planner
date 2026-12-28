@@ -84,8 +84,8 @@ async function deleteWedding() {
 </script>
 
 <template>
-  <PageShell title="Pengaturan">
-    <div class="grid items-start gap-5" :class="{ 'xl:grid-cols-2': isOwner }">
+  <PageShell title="Pengaturan" tone="pengaturan">
+    <div class="grid grid-cols-1 items-start gap-5" :class="{ 'xl:grid-cols-2': isOwner }">
       <div v-if="isOwner" class="space-y-5">
         <section class="sheet p-5 sm:p-6">
           <h2 class="font-display text-xl text-highlighted">Detail pernikahan</h2>

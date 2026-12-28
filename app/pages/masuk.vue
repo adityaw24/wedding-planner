@@ -33,7 +33,7 @@ async function submit() {
       </UFormField>
       <UButton type="submit" block size="lg" loading-auto>Masuk</UButton>
     </UForm>
-    <div class="mt-6 flex justify-between text-sm">
+    <div class="mt-4 flex justify-between text-sm *:py-2">
       <ULink :to="{ path: '/daftar', query: route.query }" class="text-primary">Buat akun</ULink>
       <ULink to="/lupa-password">Lupa password</ULink>
     </div>

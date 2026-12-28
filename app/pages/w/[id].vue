@@ -9,34 +9,34 @@ if (!wedding.value) {
 useHead({ title: () => `${wedding.value?.title ?? ""} · Wedding Planner` });
 
 const now = today();
-const pages = [
+const pages: { label: string; icon: string; to: string; tone?: PageName }[] = [
   { label: "Ringkasan", icon: "i-lucide-house", to: `/w/${id}` },
-  { label: "Tugas", icon: "i-lucide-list-checks", to: `/w/${id}/tugas` },
-  { label: "Budget", icon: "i-lucide-wallet", to: `/w/${id}/budget` },
-  { label: "Vendor", icon: "i-lucide-store", to: `/w/${id}/vendor` },
-  { label: "Tamu", icon: "i-lucide-users", to: `/w/${id}/tamu` },
+  { label: "Tugas", icon: "i-lucide-list-checks", to: `/w/${id}/tugas`, tone: "tugas" },
+  { label: "Budget", icon: "i-lucide-wallet", to: `/w/${id}/budget`, tone: "budget" },
+  { label: "Vendor", icon: "i-lucide-store", to: `/w/${id}/vendor`, tone: "vendor" },
+  { label: "Tamu", icon: "i-lucide-users", to: `/w/${id}/tamu`, tone: "tamu" },
 ];
-const settings = { label: "Pengaturan", icon: "i-lucide-settings", to: `/w/${id}/pengaturan` };
+const settings: (typeof pages)[number] = { label: "Pengaturan", icon: "i-lucide-settings", to: `/w/${id}/pengaturan`, tone: "pengaturan" };
 </script>
 
 <template>
   <UDashboardGroup storage-key="planner">
-    <!-- The sidebar stays dark green in both color modes. -->
+    <!-- The sidebar stays dark in both color modes. -->
     <UDashboardSidebar
-      :ui="{ root: 'dark border-none bg-pandan-900', content: 'dark bg-pandan-900', header: 'h-auto pt-6 pb-4', footer: 'pb-5' }"
+      :ui="{ root: 'dark border-none bg-kertas-950', content: 'dark bg-kertas-950', header: 'h-auto pt-6 pb-4', footer: 'pb-5' }"
     >
       <template #header>
         <NuxtLink :to="`/w/${id}`" class="min-w-0">
           <span class="block font-display text-2xl leading-tight text-white">{{ wedding?.title }}</span>
-          <span v-if="wedding" class="mt-1 block text-sm text-janur-300">{{ countdown(daysBetween(now, wedding.weddingDate)) }}</span>
+          <span v-if="wedding" class="mt-1 block text-sm text-kunyit-300">{{ countdown(daysBetween(now, wedding.weddingDate)) }}</span>
         </NuxtLink>
       </template>
       <nav class="space-y-1" aria-label="Menu">
         <NuxtLink
-          v-for="page in [...pages, settings]" :key="page.to" :to="page.to" exact-active-class="bg-white/10 !text-janur-300"
-          class="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-white/80 outline-janur-300 hover:bg-white/5 hover:text-white focus-visible:outline-2"
+          v-for="page in [...pages, settings]" :key="page.to" :to="page.to" exact-active-class="bg-white/15 !text-white"
+          class="flex items-center gap-3 rounded-lg px-2 py-2 font-medium text-white/80 outline-kunyit-300 hover:bg-white/5 hover:text-white focus-visible:outline-2"
         >
-          <UIcon :name="page.icon" class="size-5 shrink-0" />{{ page.label }}
+          <span class="grid size-8 shrink-0 place-items-center rounded-lg" :class="page.tone ? PAGE_TONES[page.tone] : 'bg-white text-kertas-700'"><UIcon :name="page.icon" class="size-4.5" /></span>{{ page.label }}
         </NuxtLink>
       </nav>
       <template #footer>

@@ -18,7 +18,8 @@ function pick(date: string | null) {
 </script>
 
 <template>
-  <UPopover v-model:open="open" :content="{ align: 'start' }">
+  <!-- On small screens the calendar may cover the field, but always stays on screen. -->
+  <UPopover v-model:open="open" :content="{ align: 'start', collisionPadding: 8, prioritizePosition: true }">
     <UButton
       :id="id" color="neutral" variant="outline" trailing-icon="i-lucide-calendar-days" :aria-description="text" v-bind="ariaAttrs"
       class="w-full justify-between bg-default font-normal" :class="model ? 'text-highlighted' : 'text-dimmed'"

@@ -1,0 +1,89 @@
+import { expect, test, type Page } from "@playwright/test";
+import { createWedding, signUp } from "./helpers";
+
+const SIZES = [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 768, height: 1024 }];
+
+/** What a thumb or a small screen would trip over. Empty when the page is fine. */
+const problemsOn = (page: Page) => page.evaluate((screenWidth) => {
+  // innerWidth grows along with content that is too wide, so the real screen width is passed in.
+  const found: string[] = [];
+  const name = (el: Element) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}"`;
+  if (document.documentElement.scrollWidth > screenWidth) found.push(`page scrolls sideways by ${document.documentElement.scrollWidth - screenWidth}px`);
+  // While a dialog is open, the page behind it does not matter.
+  const root = [...document.querySelectorAll("[role=dialog]")].at(-1) ?? document;
+  for (const el of root.querySelectorAll("a, button, input, textarea, h1, h2, p, dd, td")) {
+    const box = el.getBoundingClientRect();
+    if (box.width <= 1 || box.height <= 1 || el.closest(".sr-only") || getComputedStyle(el).visibility === "hidden") continue;
+    if (box.left < -1 || box.right > screenWidth + 1) found.push(`${name(el)} runs off the screen`);
+    if (el.matches("h1, h2, p, dd, button") && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") found.push(`${name(el)} is cut off`);
+    if (el.matches("button, a") && !el.closest("p, [data-slot=grid]") && Math.min(box.width, box.height) < 32 && !el.matches("[role=switch], [role=checkbox]")) found.push(`${name(el)} is only ${Math.round(box.width)}x${Math.round(box.height)}`);
+    // iPhones zoom in on fields with smaller text.
+    if (screenWidth < 768 && el.matches("input:not([type=file]):not([aria-hidden=true]), textarea") && parseFloat(getComputedStyle(el).fontSize) < 16) found.push(`${name(el)} ${el.id} has small text`);
+  }
+  return [...new Set(found)];
+}, page.viewportSize()!.width);
+
+for (const viewport of SIZES) {
+  test(`everything fits and can be tapped at ${viewport.width}px`, async ({ browser, playwright }, info) => {
+    const { request } = await signUp(playwright, "Wisnu Aditya Pratama");
+    const wedding = await createWedding(request, true);
+    const base = `/api/weddings/${wedding}`;
+    const add = async (resource: string, data: object) => {
+      const response = await request.post(`${base}/${resource}`, { data });
+      expect(response.status(), await response.text()).toBe(201);
+      return response.json();
+    };
+    await request.patch(base, { data: { title: "Kusumaningtyas & Wijayakusuma", venue: "Ballroom Hotel Swiss-Belinn Balikpapan", weddingDate: "2030-06-15", totalBudget: 1_250_000_000, shiftTasks: false } });
+    await add("tasks", { title: "Transfer DP gedung dan minta kuitansi ke bagian keuangan hotel", category: "Undangan & suvenir", dueDate: "2026-01-10" });
+    await add("guests", { name: "Keluarga Besar Pak Hendra Wijayakusuma", groupName: "Keluarga besar Balikpapan", side: "bride", pax: 6, rsvp: "yes", phone: "081234567890" });
+    await add("vendors", { name: "Dapur Nusantara Catering", category: "Undangan & suvenir", status: "considering", price: 145_000_000, phone: "081234567890", contactName: "Ibu Kartini Wulandari", contractUrl: "https://example.com/kontrak" });
+    const item = await add("budget", { name: "Katering 500 porsi", category: "Katering", planned: 1_245_000_000, actual: 1_347_500_000 });
+    await add("payments", { budgetItemId: item.id, label: "Pelunasan tahap kedua", amount: 833_500_000, dueDate: "2030-06-01" });
+
+    const context = await browser.newContext({ storageState: await request.storageState(), viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    const found: Record<string, string[]> = {};
+    const check = async (name: string) => {
+      const list = await problemsOn(page);
+      if (list.length) found[name] = list;
+      await page.screenshot({ path: info.outputPath(`m${viewport.width}-${name}.png`) });
+    };
+    const visit = async (name: string, url: string) => {
+      await page.goto(url);
+      await page.waitForLoadState("networkidle");
+      await check(name);
+    };
+    const dialog = async (name: string, button: string, date?: string) => {
+      await page.getByRole("button", { name: button }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.waitForTimeout(300);
+      await check(`${name}-dialog`);
+      if (date) {
+        await page.getByRole("button", { name: date }).click();
+        await expect(page.getByRole("button", { name: "Hari ini" })).toBeInViewport({ ratio: 1 });
+        await page.waitForTimeout(300);
+        await check(`${name}-kalender`);
+      }
+    };
+    await visit("depan", "/");
+    await dialog("depan", "Buat pernikahan", "Tanggal");
+    await visit("ringkasan", `/w/${wedding}`);
+    await visit("tugas", `/w/${wedding}/tugas`);
+    await dialog("tugas", "Tambah tugas", "Tenggat");
+    await visit("budget", `/w/${wedding}/budget`);
+    await dialog("budget", "Tambah pembayaran", "Tanggal bayar");
+    await visit("vendor", `/w/${wedding}/vendor`);
+    await dialog("vendor", "Tambah vendor");
+    await visit("tamu", `/w/${wedding}/tamu`);
+    await dialog("tamu", "Tambah tamu");
+    await visit("pengaturan", `/w/${wedding}/pengaturan`);
+    await page.getByRole("button", { name: /sidebar|bilah|menu/i }).first().click();
+    await expect(page.getByRole("dialog").getByRole("link", { name: "Pengaturan" })).toBeInViewport();
+    await page.waitForTimeout(300);
+    await check("menu");
+    await context.clearCookies();
+    await visit("masuk", "/masuk");
+    await visit("buat-akun", "/daftar");
+    expect(found).toEqual({});
+  });
+}

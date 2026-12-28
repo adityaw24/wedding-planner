@@ -14,21 +14,25 @@ export const CATEGORY_ICONS: Record<Category, string> = {
   "Lainnya": "i-lucide-sparkles",
 };
 
-const LEAF = "bg-pandan-100 text-pandan-700 dark:bg-pandan-700 dark:text-pandan-100";
-const PALM = "bg-janur-200 text-janur-800 dark:bg-janur-700 dark:text-janur-100";
-const BLOOM = "bg-sepatu-100 text-sepatu-700 dark:bg-sepatu-800 dark:text-sepatu-100";
+const tint = {
+  pink: "bg-kertas-100 text-kertas-700 dark:bg-kertas-700 dark:text-kertas-100",
+  yellow: "bg-kunyit-200 text-kunyit-900 dark:bg-kunyit-300 dark:text-kunyit-950",
+  teal: "bg-toska-100 text-toska-700 dark:bg-toska-600 dark:text-toska-50",
+  orange: "bg-jingga-200 text-jingga-800 dark:bg-jingga-400 dark:text-jingga-950",
+  violet: "bg-anggrek-100 text-anggrek-700 dark:bg-anggrek-600 dark:text-anggrek-50",
+};
 
 /** Decoration only: the icon and the label carry the meaning. */
 export const CATEGORY_TINTS: Record<Category, string> = {
-  "Venue": LEAF,
-  "Katering": PALM,
-  "Dekorasi": BLOOM,
-  "Busana & rias": BLOOM,
-  "Foto & video": LEAF,
-  "Undangan & suvenir": PALM,
-  "Hiburan": PALM,
-  "Administrasi": LEAF,
-  "Seserahan & cincin": BLOOM,
-  "Transportasi": LEAF,
-  "Lainnya": PALM,
+  "Venue": tint.teal,
+  "Katering": tint.orange,
+  "Dekorasi": tint.pink,
+  "Busana & rias": tint.violet,
+  "Foto & video": tint.yellow,
+  "Undangan & suvenir": tint.pink,
+  "Hiburan": tint.violet,
+  "Administrasi": tint.teal,
+  "Seserahan & cincin": tint.yellow,
+  "Transportasi": tint.orange,
+  "Lainnya": tint.pink,
 };

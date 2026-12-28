@@ -11,10 +11,10 @@ const send = useApi();
 const { data: weddings, error } = await useFetch<Summary[]>("/api/weddings", { default: () => [] });
 
 const figures = (w: Summary) => [
-  { label: "Tugas selesai", icon: "i-lucide-list-checks", page: "tugas", tone: "bg-janur-300 text-pandan-950", value: String(w.tasksDone), of: `dari ${w.tasks} tugas` },
-  { label: "Sudah dibayar", icon: "i-lucide-wallet", page: "budget", tone: "bg-pandan-600 text-white", value: formatRupiah(w.paid), of: `dari anggaran ${formatRupiah(w.totalBudget)}` },
-  { label: "Vendor deal", icon: "i-lucide-store", page: "vendor", tone: "bg-sepatu-600 text-white", value: String(w.vendorsBooked), of: `dari ${w.vendors} vendor` },
-  { label: "Tamu hadir", icon: "i-lucide-users", page: "tamu", tone: "bg-janur-50 text-pandan-950", value: String(w.coming), of: `dari ${w.invited} orang diundang` },
+  { label: "Tugas selesai", icon: "i-lucide-list-checks", page: "tugas" as const, value: String(w.tasksDone), of: `dari ${w.tasks} tugas` },
+  { label: "Sudah dibayar", icon: "i-lucide-wallet", page: "budget" as const, value: formatRupiah(w.paid), of: `dari anggaran ${formatRupiah(w.totalBudget)}` },
+  { label: "Vendor deal", icon: "i-lucide-store", page: "vendor" as const, value: String(w.vendorsBooked), of: `dari ${w.vendors} vendor` },
+  { label: "Tamu hadir", icon: "i-lucide-users", page: "tamu" as const, value: String(w.coming), of: `dari ${w.invited} orang diundang` },
 ];
 
 const open = ref(false);
@@ -53,14 +53,14 @@ async function signOut() {
           <UButton size="lg" icon="i-lucide-plus" @click="open = true">Buat pernikahan</UButton>
         </EmptyState>
       </div>
-      <ul v-else class="mt-6 grid gap-x-6 gap-y-10" :class="{ 'xl:grid-cols-2': weddings.length > 1 }">
+      <ul v-else class="mt-6 grid grid-cols-1 gap-x-6 gap-y-10" :class="{ 'xl:grid-cols-2': weddings.length > 1 }">
         <li v-for="wedding in weddings" :key="wedding.id">
           <NuxtLink :to="`/w/${wedding.id}`" class="block rounded-3xl outline-offset-4 outline-primary focus-visible:outline-2">
             <WeddingHero :title="wedding.title" :date="wedding.weddingDate" :venue="wedding.venue" :large="weddings.length === 1" />
           </NuxtLink>
-          <ul class="mt-4 grid gap-4 sm:grid-cols-2" :class="{ 'xl:grid-cols-4': weddings.length === 1 }">
+          <ul class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2" :class="{ 'xl:grid-cols-4': weddings.length === 1 }">
             <li v-for="figure in figures(wedding)" :key="figure.page">
-              <NuxtLink :to="`/w/${wedding.id}/${figure.page}`" class="flex h-full items-start justify-between gap-4 rounded-2xl p-5 outline-offset-4 outline-primary hover:brightness-95 focus-visible:outline-2" :class="figure.tone">
+              <NuxtLink :to="`/w/${wedding.id}/${figure.page}`" class="flex h-full items-start justify-between gap-4 rounded-2xl p-5 outline-offset-4 outline-primary hover:brightness-95 focus-visible:outline-2" :class="PAGE_TONES[figure.page]">
                 <span class="min-w-0">
                   <span class="block font-medium">{{ figure.label }}</span>
                   <span class="mt-1 block font-display text-4xl">{{ figure.value }}</span>

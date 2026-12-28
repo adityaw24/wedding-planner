@@ -29,19 +29,19 @@ function edit(vendor?: Vendor) {
 </script>
 
 <template>
-  <PageShell title="Vendor" :error="error">
+  <PageShell title="Vendor" tone="vendor" :error="error">
     <template #actions>
-      <UButton v-if="canEdit" icon="i-lucide-plus" @click="edit()">Tambah vendor</UButton>
+      <UButton v-if="canEdit" size="lg" color="neutral" icon="i-lucide-plus" @click="edit()">Tambah vendor</UButton>
     </template>
     <OptionalSelect v-model="status" :items="statusItems" empty-label="Semua status" class="sm:max-w-56" aria-label="Filter status" />
     <div v-if="!visible.length" class="sheet">
       <EmptyState icon="i-lucide-store" title="Belum ada vendor di sini" text="Simpan kandidat venue, katering, dan lainnya untuk dibandingkan harganya." />
     </div>
-    <ul v-else class="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
+    <ul v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 2xl:grid-cols-3">
       <li v-for="vendor in visible" :key="vendor.id" class="sheet flex flex-col p-5">
-        <div class="flex items-start gap-3">
+        <div class="flex flex-wrap items-start gap-3">
           <CategoryIcon :category="vendor.category" />
-          <div class="min-w-0 flex-1">
+          <div class="min-w-28 flex-1">
             <h2 class="font-semibold text-highlighted">{{ vendor.name }}</h2>
             <p class="text-sm text-muted">{{ vendor.category }}</p>
           </div>
@@ -59,7 +59,7 @@ function edit(vendor?: Vendor) {
     </ul>
     <FormModal v-model:open="open" :title="editing ? 'Ubah vendor' : 'Tambah vendor'" :schema="vendorSchema" :state="state" :save="(v) => save(editing, v)">
       <UFormField label="Nama vendor" name="name" required><UInput v-model="state.name" class="w-full" /></UFormField>
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <UFormField label="Kategori" name="category" required><USelect v-model="state.category" :items="[...CATEGORIES]" class="w-full" /></UFormField>
         <UFormField label="Status" name="status"><USelect v-model="state.status" :items="statusItems" class="w-full" /></UFormField>
         <UFormField label="Nama kontak" name="contactName"><UInput v-model.nullable="state.contactName" class="w-full" /></UFormField>

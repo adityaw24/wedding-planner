@@ -32,19 +32,28 @@ const coming = computed(() => guests.items.value.reduce((sum, g) => sum + coming
 <template>
   <PageShell title="Ringkasan" :error="error">
     <WeddingHero v-if="wedding" :title="wedding.title" :date="wedding.weddingDate" :venue="wedding.venue" />
-    <div class="grid gap-5 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
       <NuxtLink :to="`/w/${id}/tugas`" class="sheet block p-5 sm:p-6">
-        <h2 class="text-muted">Tugas selesai</h2>
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="text-muted">Tugas selesai</h2>
+          <span class="grid size-10 place-items-center rounded-xl" :class="PAGE_TONES.tugas"><UIcon name="i-lucide-list-checks" class="size-5" /></span>
+        </div>
         <p class="mt-1 mb-5 font-display text-3xl text-highlighted">{{ doneCount }} dari {{ tasks.items.value.length }}</p>
         <BarMeter :segments="taskBar" />
       </NuxtLink>
       <NuxtLink :to="`/w/${id}/budget`" class="sheet block p-5 sm:p-6">
-        <h2 class="text-muted">{{ left < 0 ? "Lewat anggaran" : "Sisa anggaran" }}</h2>
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="text-muted">{{ left < 0 ? "Lewat anggaran" : "Sisa anggaran" }}</h2>
+          <span class="grid size-10 place-items-center rounded-xl" :class="PAGE_TONES.budget"><UIcon name="i-lucide-wallet" class="size-5" /></span>
+        </div>
         <p class="mt-1 mb-5 font-display text-3xl" :class="left < 0 ? 'text-error' : 'text-highlighted'">{{ formatRupiah(Math.abs(left)) }}</p>
         <BarMeter :segments="budgetBar" />
       </NuxtLink>
       <NuxtLink :to="`/w/${id}/tamu`" class="sheet block p-5 sm:p-6">
-        <h2 class="text-muted">Tamu hadir</h2>
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="text-muted">Tamu hadir</h2>
+          <span class="grid size-10 place-items-center rounded-xl" :class="PAGE_TONES.tamu"><UIcon name="i-lucide-users" class="size-5" /></span>
+        </div>
         <p class="mt-1 mb-5 font-display text-3xl text-highlighted">{{ coming }} orang</p>
         <BarMeter :segments="rsvpSegments(guests.items.value)" />
       </NuxtLink>
@@ -52,11 +61,11 @@ const coming = computed(() => guests.items.value.reduce((sum, g) => sum + coming
     <section v-if="wedding && openTasks.length" class="sheet p-5 sm:p-6">
       <div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-4">
         <h2 class="font-display text-2xl text-highlighted">Menuju hari H</h2>
-        <ULink :to="`/w/${id}/tugas`" class="font-medium text-primary">Lihat semua tugas</ULink>
+        <ULink :to="`/w/${id}/tugas`" class="py-2 font-medium text-primary">Lihat semua tugas</ULink>
       </div>
       <MonthPath :tasks="tasks.items.value" :from="now" :wedding-date="wedding.weddingDate" />
     </section>
-    <div class="grid gap-5 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <section class="sheet p-5 sm:p-6">
         <h2 class="font-display text-xl text-highlighted">Tugas terdekat</h2>
         <p v-if="!openTasks.length" class="mt-3 text-muted">Tidak ada tugas terbuka.</p>

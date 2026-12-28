@@ -82,11 +82,11 @@ const togglePaid = (row: Payment) => payments.save(row.id, { paidOn: row.paidOn 
 </script>
 
 <template>
-  <PageShell title="Budget" :error="error">
-    <div class="grid items-start gap-5 lg:grid-cols-2">
+  <PageShell title="Budget" tone="budget" :error="error">
+    <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
       <section class="sheet p-5 sm:p-6">
         <h2 class="text-muted">Perkiraan biaya</h2>
-        <p class="mt-1 font-display text-4xl" :class="money.committed > total ? 'text-error' : 'text-highlighted'">{{ formatRupiah(money.committed) }}</p>
+        <p class="mt-1 font-display text-3xl min-[360px]:text-4xl" :class="money.committed > total ? 'text-error' : 'text-highlighted'">{{ formatRupiah(money.committed) }}</p>
         <p class="mt-1 mb-6 text-muted">dari anggaran {{ formatRupiah(total) }}</p>
         <BarMeter :segments="bar" />
       </section>

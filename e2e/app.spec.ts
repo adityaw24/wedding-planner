@@ -140,6 +140,8 @@ test("pages fit phone and desktop screens in light and dark", async ({ browser, 
         return Math.max(...clipped, document.documentElement.scrollWidth - window.innerWidth, ...tables);
       }, url.startsWith("/w/"));
       expect(overflow, `${size} ${name}`).toBeLessThanOrEqual(0);
+      const broken = await page.evaluate(() => [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src));
+      expect(broken, `${size} ${name}`).toEqual([]);
       await page.screenshot({ path: info.outputPath(`${size}-${name}.png`) });
       // The lower half, which scrolls inside the panel.
       await page.evaluate(() => { document.querySelector("[data-slot=body]:has(.sheet)")?.scrollTo(0, 1e6); });
@@ -152,5 +154,9 @@ test("pages fit phone and desktop screens in light and dark", async ({ browser, 
     await visit("dua-pernikahan", "/");
     await page.context().clearCookies();
     await visit("masuk", "/masuk");
+    const dark = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
+    const before = await dark();
+    await page.getByRole("button", { name: /mode/i }).click();
+    expect(await dark()).toBe(!before);
   }));
 });

@@ -5,77 +5,116 @@
   --font-sans: "Plus Jakarta Sans", sans-serif;
   --font-display: "Gloock", serif;
 
-  /* Pandan leaf */
-  --color-pandan-50: #eef7f0;
-  --color-pandan-100: #d7ecdd;
-  --color-pandan-200: #b0d9bd;
-  --color-pandan-300: #82c097;
-  --color-pandan-400: #57a474;
-  --color-pandan-500: #38875a;
-  --color-pandan-600: #2a6d48;
-  --color-pandan-700: #21573a;
-  --color-pandan-800: #1a442f;
-  --color-pandan-900: #143626;
-  --color-pandan-950: #0a2017;
+  /* Kertas: bougainvillea magenta, the main color */
+  --color-kertas-50: #fff1f7;
+  --color-kertas-100: #ffe0ee;
+  --color-kertas-200: #ffc2dd;
+  --color-kertas-300: #ff94c2;
+  --color-kertas-400: #f75fa3;
+  --color-kertas-500: #de2f82;
+  --color-kertas-600: #bd1a69;
+  --color-kertas-700: #9a1455;
+  --color-kertas-800: #7a1446;
+  --color-kertas-900: #5a1036;
+  --color-kertas-950: #360720;
 
-  /* Janur: the young coconut leaf hung up at Javanese weddings */
-  --color-janur-50: #fcfae6;
-  --color-janur-100: #f8f3c0;
-  --color-janur-200: #f2e98f;
-  --color-janur-300: #ebdc5e;
-  --color-janur-400: #dfcb38;
-  --color-janur-500: #bfa91f;
-  --color-janur-600: #958316;
-  --color-janur-700: #6f6113;
-  --color-janur-800: #514712;
-  --color-janur-900: #3a330f;
-  --color-janur-950: #211d07;
+  /* Kunyit: turmeric yellow, for tasks */
+  --color-kunyit-50: #fffbe8;
+  --color-kunyit-100: #fff3c2;
+  --color-kunyit-200: #ffe78a;
+  --color-kunyit-300: #ffd84a;
+  --color-kunyit-400: #f9c21a;
+  --color-kunyit-500: #d99e0b;
+  --color-kunyit-600: #a97608;
+  --color-kunyit-700: #80580c;
+  --color-kunyit-800: #5f410f;
+  --color-kunyit-900: #432e0d;
+  --color-kunyit-950: #281a05;
 
-  /* Kembang sepatu: hibiscus, for warnings that need action */
-  --color-sepatu-50: #fdf1f4;
-  --color-sepatu-100: #fbdfe7;
-  --color-sepatu-200: #f6bfcf;
-  --color-sepatu-300: #ee93ac;
-  --color-sepatu-400: #e26a8b;
-  --color-sepatu-500: #c93a63;
-  --color-sepatu-600: #ac2a50;
-  --color-sepatu-700: #8b2141;
-  --color-sepatu-800: #6b1c34;
-  --color-sepatu-900: #4d1626;
-  --color-sepatu-950: #2c0b15;
+  /* Toska: teal, for the budget */
+  --color-toska-50: #e6fafa;
+  --color-toska-100: #c5f2f1;
+  --color-toska-200: #8fe3e2;
+  --color-toska-300: #4fcccd;
+  --color-toska-400: #1fadb1;
+  --color-toska-500: #0d8c92;
+  --color-toska-600: #0a7077;
+  --color-toska-700: #0c595f;
+  --color-toska-800: #0e464b;
+  --color-toska-900: #0d363a;
+  --color-toska-950: #062124;
 
-  /* Neutral with a trace of green */
-  --color-lumut-50: #f6f7f1;
-  --color-lumut-100: #eceee4;
-  --color-lumut-200: #dcdfd1;
-  --color-lumut-300: #c2c7b6;
-  --color-lumut-400: #9aa18f;
-  --color-lumut-500: #676f5e;
-  --color-lumut-600: #525a4b;
-  --color-lumut-700: #3f463a;
-  --color-lumut-800: #2a3027;
-  --color-lumut-900: #1b201a;
-  --color-lumut-950: #10140f;
+  /* Jingga: orange, for vendors */
+  --color-jingga-50: #fff4ea;
+  --color-jingga-100: #ffe6d3;
+  --color-jingga-200: #ffcfa8;
+  --color-jingga-300: #ffb27a;
+  --color-jingga-400: #ff9450;
+  --color-jingga-500: #f26a1b;
+  --color-jingga-600: #c94f0c;
+  --color-jingga-700: #9c3c0b;
+  --color-jingga-800: #78300f;
+  --color-jingga-900: #552410;
+  --color-jingga-950: #301206;
+
+  /* Anggrek: orchid violet, for guests */
+  --color-anggrek-50: #f5f1ff;
+  --color-anggrek-100: #ebe3ff;
+  --color-anggrek-200: #d3c3ff;
+  --color-anggrek-300: #b39aff;
+  --color-anggrek-400: #9470f2;
+  --color-anggrek-500: #7446e0;
+  --color-anggrek-600: #5c30c2;
+  --color-anggrek-700: #47259a;
+  --color-anggrek-800: #341d70;
+  --color-anggrek-900: #25164f;
+  --color-anggrek-950: #150b30;
+
+  /* Merah: errors and deleting */
+  --color-merah-50: #fff1ef;
+  --color-merah-100: #ffdfda;
+  --color-merah-200: #ffc0b8;
+  --color-merah-300: #ff9588;
+  --color-merah-400: #f7604e;
+  --color-merah-500: #d93a27;
+  --color-merah-600: #b82a19;
+  --color-merah-700: #942214;
+  --color-merah-800: #741e13;
+  --color-merah-900: #551710;
+  --color-merah-950: #300a06;
+
+  /* Kabut: neutral with a trace of plum */
+  --color-kabut-50: #faf6f9;
+  --color-kabut-100: #f3ecf1;
+  --color-kabut-200: #e5dae2;
+  --color-kabut-300: #cdbdc9;
+  --color-kabut-400: #a491a0;
+  --color-kabut-500: #756372;
+  --color-kabut-600: #5c4c59;
+  --color-kabut-700: #463944;
+  --color-kabut-800: #30262f;
+  --color-kabut-900: #211a21;
+  --color-kabut-950: #150f15;
 }
 
-/* Strong and bad stay apart for color-blind readers; check both modes when changing them. */
+/* Bars must stay apart for color-blind readers; check both modes when changing them. */
 :root {
-  --page: #eff3e6;
-  --bar-strong: #2f7a4d;
-  --bar-soft: #a5cfb2;
-  --bar-bad: #d9729a;
-  --bar-rest: #dfe3d4;
+  --page: #fdf2f7;
+  --bar-strong: #00808a;
+  --bar-soft: #8fd6d8;
+  --bar-bad: #e0651c;
+  --bar-rest: #eadfe7;
 }
 .dark {
-  --page: #0b1a13;
-  --ui-bg: #13291f;
-  --ui-bg-muted: #183225;
-  --ui-bg-elevated: #1e3b2d;
-  --ui-border: #29483a;
-  --bar-strong: #57b27a;
-  --bar-soft: #2d5a40;
-  --bar-bad: #c2447a;
-  --bar-rest: #37503f;
+  --page: #1a0e1c;
+  --ui-bg: #2a182d;
+  --ui-bg-muted: #331f37;
+  --ui-bg-elevated: #3e2742;
+  --ui-border: #50354f;
+  --bar-strong: #1fadb1;
+  --bar-soft: #17595f;
+  --bar-bad: #e0651c;
+  --bar-rest: #563f59;
 }
 
 @utility bg-page {
