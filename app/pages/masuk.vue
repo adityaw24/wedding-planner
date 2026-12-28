@@ -7,17 +7,22 @@ const next = safeNext(route.query.next);
 const schema = z.object({ email: z.email("Email tidak valid"), password: z.string().min(1, "Wajib diisi") });
 const state = reactive({ email: "", password: "" });
 const failure = ref("");
+const unverified = ref(false);
 
 async function submit() {
   failure.value = "";
   const { error } = await useAuthClient().signIn.email({ ...state });
-  if (error) failure.value = authMessage(error);
+  if (error?.code === "EMAIL_NOT_VERIFIED") unverified.value = true;
+  else if (error) failure.value = authMessage(error);
   else await navigateTo(next, { external: true });
 }
 </script>
 
 <template>
-  <AuthShell title="Masuk">
+  <AuthShell v-if="unverified" title="Email belum diverifikasi">
+    <CheckEmail :email="state.email" :next="next" />
+  </AuthShell>
+  <AuthShell v-else title="Masuk">
     <UForm :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
       <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
       <UFormField label="Email" name="email">

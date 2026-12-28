@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { createWedding, password, randomIp, signUp } from "./helpers";
+import { createWedding, linkIn, password, randomIp, signUp } from "./helpers";
 
 test("sign up, create a wedding, then manage tasks, budget and guests", async ({ browser }) => {
   const context = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": randomIp() } });
@@ -14,16 +14,22 @@ test("sign up, create a wedding, then manage tasks, budget and guests", async ({
   await page.waitForLoadState("networkidle");
   await page.getByRole("link", { name: "Buat akun" }).click();
   await page.getByLabel("Nama").fill("Rani");
-  await page.getByLabel("Email").fill(`${randomUUID()}@example.com`);
+  const email = `${randomUUID()}@example.com`;
+  await page.getByLabel("Email").fill(email);
   const passwordField = page.getByLabel("Password", { exact: true });
   await passwordField.fill(password);
   await expect(passwordField).toHaveAttribute("type", "password");
+  const iconRequests: string[] = [];
+  page.on("request", (request) => { if (request.url().includes("/_nuxt_icon/")) iconRequests.push(request.url()); });
   await page.getByRole("button", { name: "Tampilkan password" }).click();
   await expect(passwordField).toHaveAttribute("type", "text");
   await expect(passwordField).toHaveValue(password);
   await page.getByRole("button", { name: "Sembunyikan password" }).click();
+  expect(iconRequests, "icons should be bundled").toEqual([]);
   await expect(passwordField).toHaveAttribute("type", "password");
   await page.getByRole("button", { name: "Buat akun" }).click();
+  await expect(page.getByRole("heading", { name: "Cek email kamu" })).toBeVisible();
+  await page.goto(await linkIn(email, "verifikasi"));
 
   await expect(page.getByRole("heading", { name: "Pernikahan" })).toBeVisible();
   await page.waitForLoadState("networkidle");

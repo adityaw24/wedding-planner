@@ -13,17 +13,21 @@ const schema = z.object({
 });
 const state = reactive({ name: "", email: "", password: "" });
 const failure = ref("");
+const sent = ref(false);
 
 async function submit() {
   failure.value = "";
-  const { error } = await useAuthClient().signUp.email({ ...state }, { headers: inviteToken ? { [INVITE_HEADER]: inviteToken } : {} });
+  const { error } = await useAuthClient().signUp.email({ ...state, callbackURL: next }, { headers: inviteToken ? { [INVITE_HEADER]: inviteToken } : {} });
   if (error) failure.value = authMessage(error);
-  else await navigateTo(next, { external: true });
+  else sent.value = true;
 }
 </script>
 
 <template>
-  <AuthShell title="Buat akun" :description="inviteToken ? undefined : 'Akun baru hanya untuk yang diundang. Kalau punya link undangan, buka link itu dulu.'">
+  <AuthShell v-if="sent" title="Cek email kamu">
+    <CheckEmail :email="state.email" :next="next" />
+  </AuthShell>
+  <AuthShell v-else title="Buat akun" :description="inviteToken ? undefined : 'Akun baru hanya untuk yang diundang. Kalau punya link undangan, buka link itu dulu.'">
     <UForm :schema="schema" :state="state" class="space-y-4" method="post" @submit="submit">
       <UAlert v-if="failure" color="error" variant="subtle" :title="failure" />
       <UFormField label="Nama" name="name">

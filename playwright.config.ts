@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL, channel: "chrome", locale: "id-ID", screenshot: "only-on-failure" },
   // Runs the production build against its own database, never the one in .env.local.
-  webServer: {
+  webServer: [{ command: "bun e2e/mail-server.ts", url: "http://127.0.0.1:3126" }, {
     command: "node .output/server/index.mjs",
     url: `${baseURL}/masuk`,
     reuseExistingServer: false,
@@ -22,7 +22,7 @@ export default defineConfig({
       SIGNUP_ALLOWED_EMAILS: "@example.com",
       ALLOW_LOCAL_INVITATION: "true",
       CRON_SECRET: "test-only-cron-secret",
-      // Fake mail server started by e2e/mail.spec.ts, with a self-signed certificate.
+      // The fake mail server above, with a self-signed certificate.
       SMTP_HOST: "127.0.0.1",
       SMTP_PORT: "3125",
       SMTP_USER: "test",
@@ -31,5 +31,5 @@ export default defineConfig({
       NODE_TLS_REJECT_UNAUTHORIZED: "0",
       BETTER_AUTH_SECRET: "test-only-secret-that-is-not-used-anywhere-else",
     },
-  },
+  }],
 });

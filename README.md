@@ -20,7 +20,7 @@ make dev
 
 Akun baru hanya bisa dibuat oleh email di `SIGNUP_ALLOWED_EMAILS` atau lewat link undangan. Isi dengan emailmu sebelum daftar pertama kali.
 
-Tanpa SMTP, link reset password dicetak ke terminal saat `make dev`.
+Setelah daftar, akun baru aktif setelah link di email verifikasi dibuka. Tanpa SMTP, link verifikasi dan reset password dicetak ke terminal saat `make dev`.
 
 ## Akses
 
@@ -65,7 +65,7 @@ Kunci disimpan terenkripsi dengan `BETTER_AUTH_SECRET`. Kalau secret itu diganti
 ## Deploy ke Vercel dan Neon
 
 1. Buat database Neon di region Singapore.
-2. Isi environment variable di Vercel: `DATABASE_URL` (URL pooled), `BETTER_AUTH_SECRET` (buat baru), `BETTER_AUTH_URL` (domain aplikasi), `SIGNUP_ALLOWED_EMAILS` (emailmu), `CRON_SECRET` (buat baru), dan `SMTP_*`. Tanpa SMTP, reset password dan pengingat tidak mengirim email.
+2. Isi environment variable di Vercel: `DATABASE_URL` (URL pooled), `BETTER_AUTH_SECRET` (buat baru), `BETTER_AUTH_URL` (domain aplikasi), `SIGNUP_ALLOWED_EMAILS` (emailmu), `CRON_SECRET` (buat baru), dan `SMTP_*`. `SMTP_*` wajib di produksi: tanpa itu akun baru tidak bisa diverifikasi, dan reset password serta pengingat tidak terkirim.
 3. Simpan URL Neon direct sebagai `DATABASE_URL` di `.env.production`, lalu jalankan `make db-migrate ENV_FILE=.env.production`.
 4. Hubungkan repo ke Vercel dan deploy.
 

@@ -7,6 +7,21 @@ export const password = "rahasia-panjang-1";
 /** Sign-up is rate limited per IP, so each test user gets its own. */
 export const randomIp = () => `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}`;
 
+/** Bodies of the emails sent to an address whose subject starts with `subject`. */
+export async function mailTo(email: string, subject: string): Promise<string[]> {
+  const inbox: { to: string; subject: string; body: string }[] = await (await fetch("http://127.0.0.1:3126")).json();
+  return inbox.filter((mail) => mail.to === email && mail.subject.startsWith(subject)).map((mail) => mail.body);
+}
+
+const SUBJECTS = { "verifikasi": "Verifikasi", "reset-password": "Atur ulang" };
+
+/** Waits for the email with a link to that page and returns the newest link. */
+export async function linkIn(email: string, page: keyof typeof SUBJECTS) {
+  await expect.poll(async () => (await mailTo(email, SUBJECTS[page])).length).toBeGreaterThan(0);
+  const body = (await mailTo(email, SUBJECTS[page])).at(-1)!;
+  return new RegExp(`http:\\S+/${page}\\?\\S+`).exec(body)![0];
+}
+
 export async function signUp(playwright: Playwright, name: string) {
   const request = await playwright.request.newContext({
     baseURL, extraHTTPHeaders: { "x-forwarded-for": randomIp(), origin: baseURL },
@@ -14,6 +29,9 @@ export async function signUp(playwright: Playwright, name: string) {
   const email = `${randomUUID()}@example.com`;
   const response = await request.post("/api/auth/sign-up/email", { data: { name, email, password } });
   expect(response.ok(), await response.text()).toBe(true);
+  const token = new URL(await linkIn(email, "verifikasi")).searchParams.get("token")!;
+  const verified = await request.get("/api/auth/verify-email", { params: { token } });
+  expect(verified.ok(), await verified.text()).toBe(true);
   return { request, email };
 }
 
