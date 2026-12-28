@@ -87,3 +87,27 @@ test("invalid input is rejected", async ({ playwright }) => {
   expect((await request.get(`${base}/constructor`)).status()).toBe(404);
   expect((await request.get(`${base}/members`)).status()).not.toBe(200);
 });
+
+test("the wedding list shows figures of each wedding separately", async ({ playwright }) => {
+  const { request } = await signUp(playwright, "Rani");
+  const [full, empty] = [await createWedding(request), await createWedding(request)];
+  const add = async (resource: string, data: object) => {
+    const response = await request.post(`/api/weddings/${full}/${resource}`, { data });
+    expect(response.status(), await response.text()).toBe(201);
+    return response.json();
+  };
+  await add("tasks", { title: "A", category: "Venue", done: true });
+  await add("tasks", { title: "B", category: "Venue" });
+  await add("vendors", { name: "A", category: "Venue", status: "booked" });
+  await add("vendors", { name: "B", category: "Venue", status: "considering" });
+  const item = await add("budget", { name: "Gedung", category: "Venue", planned: 9_000_000 });
+  await add("payments", { budgetItemId: item.id, label: "DP", amount: 2_000_000, paidOn: "2026-01-04" });
+  await add("payments", { budgetItemId: item.id, label: "Sisa", amount: 7_000_000 });
+  await add("guests", { name: "A", side: "both", pax: 3, rsvp: "yes" });
+  await add("guests", { name: "B", side: "both", pax: 2, rsvp: "no" });
+
+  const list: { id: string }[] = await (await request.get("/api/weddings")).json();
+  expect(list).toHaveLength(2);
+  expect(list.find((w) => w.id === full)).toMatchObject({ tasks: 2, tasksDone: 1, vendors: 2, vendorsBooked: 1, paid: 2_000_000, invited: 5, coming: 3 });
+  expect(list.find((w) => w.id === empty)).toMatchObject({ tasks: 0, tasksDone: 0, vendors: 0, vendorsBooked: 0, paid: 0, invited: 0, coming: 0 });
+});

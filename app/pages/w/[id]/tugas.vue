@@ -63,8 +63,8 @@ const toggle = (task: Task) => save(task.id, { done: !task.done }).catch(() => {
     </div>
     <section v-for="group in groups" :key="group.title" class="sheet p-5 sm:p-6">
       <h2 class="font-display text-xl" :class="group.title === 'Terlambat' ? 'text-error' : 'text-highlighted'">{{ group.title }} ({{ group.tasks.length }})</h2>
-      <ul class="mt-2 divide-y divide-default">
-        <li v-for="task in group.tasks" :key="task.id" class="flex items-start gap-3 py-3">
+      <ul class="mt-3 grid xl:grid-cols-2 xl:gap-x-12">
+        <li v-for="task in group.tasks" :key="task.id" class="flex items-start gap-3 border-t border-default py-3">
           <UCheckbox class="mt-2" size="lg" :model-value="task.done" :disabled="!canEdit" :aria-label="`Selesai: ${task.title}`" @update:model-value="toggle(task)" />
           <CategoryIcon :category="task.category" class="max-sm:hidden" />
           <div class="min-w-0 flex-1">

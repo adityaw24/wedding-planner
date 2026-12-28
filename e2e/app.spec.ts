@@ -94,11 +94,15 @@ test("pages fit phone and desktop screens in light and dark", async ({ browser, 
   await add("payments", { budgetItemId: food.id, label: "DP 30%", amount: 14_000_000, dueDate: "2026-01-05", paidOn: "2026-01-04" });
   await add("payments", { budgetItemId: food.id, label: "Pelunasan", amount: 33_500_000, dueDate: "2030-06-01" });
 
+  const planner = await signUp(playwright, "Wedding organizer");
+  await createWedding(planner.request, true);
+  await createWedding(planner.request);
+  const couples = await planner.request.storageState();
   const storageState = await request.storageState();
   const screens = {
     phone: { viewport: { width: 375, height: 740 }, colorScheme: "dark" },
     desktop: { viewport: { width: 1280, height: 860 }, colorScheme: "light" },
-    wide: { viewport: { width: 1280, height: 860 }, colorScheme: "dark" },
+    wide: { viewport: { width: 1710, height: 865 }, colorScheme: "dark" },
   } as const;
   const paths = { ringkasan: "", tugas: "/tugas", budget: "/budget", vendor: "/vendor", tamu: "/tamu", pengaturan: "/pengaturan" };
   await Promise.all(Object.entries(screens).map(async ([size, options]) => {
@@ -123,6 +127,9 @@ test("pages fit phone and desktop screens in light and dark", async ({ browser, 
     };
     for (const [name, path] of Object.entries(paths)) await visit(name, `/w/${wedding}${path}`);
     await visit("daftar-pernikahan", "/");
+    await page.context().clearCookies();
+    await page.context().addCookies(couples.cookies);
+    await visit("dua-pernikahan", "/");
     await page.context().clearCookies();
     await visit("masuk", "/masuk");
   }));

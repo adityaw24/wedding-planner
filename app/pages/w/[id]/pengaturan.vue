@@ -85,64 +85,67 @@ async function deleteWedding() {
 
 <template>
   <PageShell title="Pengaturan">
-    <div class="w-full max-w-2xl space-y-5">
-      <section v-if="isOwner" class="sheet p-5 sm:p-6">
-        <h2 class="font-display text-xl text-highlighted">Detail pernikahan</h2>
-        <UForm :schema="schema" :state="state" class="mt-4 space-y-4" @submit="saveWedding">
-          <WeddingFields :model-value="state" />
-          <USwitch v-if="dateChanged" v-model="state.shiftTasks" label="Geser tenggat tugas" description="Tugas yang belum selesai ikut maju atau mundur sesuai tanggal baru." />
-          <UButton type="submit" loading-auto>Simpan</UButton>
-        </UForm>
-      </section>
+    <div class="grid items-start gap-5" :class="{ 'xl:grid-cols-2': isOwner }">
+      <div v-if="isOwner" class="space-y-5">
+        <section class="sheet p-5 sm:p-6">
+          <h2 class="font-display text-xl text-highlighted">Detail pernikahan</h2>
+          <UForm :schema="schema" :state="state" class="mt-4 space-y-4" @submit="saveWedding">
+            <WeddingFields :model-value="state" />
+            <USwitch v-if="dateChanged" v-model="state.shiftTasks" label="Geser tenggat tugas" description="Tugas yang belum selesai ikut maju atau mundur sesuai tanggal baru." />
+            <UButton type="submit" loading-auto>Simpan</UButton>
+          </UForm>
+        </section>
 
-      <section class="sheet p-5 sm:p-6">
-        <h2 class="font-display text-xl text-highlighted">Pengingat</h2>
-        <USwitch
-          v-model="reminders" class="mt-4" label="Kirim pengingat ke email saya"
-          description="Dikirim 7 hari dan 1 hari sebelum tenggat, di hari H tenggat, dan sehari setelah terlewat."
-          @update:model-value="saveReminders"
-        />
-      </section>
-
-      <section class="sheet p-5 sm:p-6">
-        <h2 class="font-display text-xl text-highlighted">Anggota</h2>
-        <ul class="mt-2 divide-y divide-default border-y border-default">
-          <li v-for="member in wedding?.members" :key="member.userId" class="flex items-center justify-between gap-4 py-3">
-            <span class="min-w-0">
-              <span class="block truncate">{{ member.name }}</span>
-              <span class="block truncate text-sm text-muted">{{ member.email }}, {{ ROLE_LABELS[member.role] }}</span>
-            </span>
-            <UButton
-              v-if="member.role !== 'owner' && (isOwner || member.userId === me?.id)" color="error" variant="ghost"
-              @click="removing = member"
-            >{{ member.userId === me?.id ? "Keluar" : "Keluarkan" }}</UButton>
-          </li>
-        </ul>
-        <div v-if="isOwner" class="mt-6">
-          <div class="flex flex-wrap gap-2">
-            <USelect
-              v-model="inviteRole" aria-label="Akses anggota baru" class="w-40"
-              :items="[{ value: 'editor', label: ROLE_LABELS.editor }, { value: 'viewer', label: ROLE_LABELS.viewer }]"
-            />
-            <UButton variant="outline" loading-auto @click="createInvite">Buat link undangan</UButton>
-          </div>
-          <div v-if="inviteLink" class="mt-3">
-            <div class="flex gap-2">
-              <UInput :model-value="inviteLink" readonly aria-label="Link undangan" class="flex-1" />
-              <UButton icon="i-lucide-copy" color="neutral" variant="outline" aria-label="Salin link" @click="copyInvite" />
+        <InvitationSettings :wedding-id="id" />
+      </div>
+      <div class="space-y-5">
+        <section class="sheet p-5 sm:p-6">
+          <h2 class="font-display text-xl text-highlighted">Anggota</h2>
+          <ul class="mt-2 divide-y divide-default border-y border-default">
+            <li v-for="member in wedding?.members" :key="member.userId" class="flex items-center justify-between gap-4 py-3">
+              <span class="min-w-0">
+                <span class="block truncate">{{ member.name }}</span>
+                <span class="block truncate text-sm text-muted">{{ member.email }}, {{ ROLE_LABELS[member.role] }}</span>
+              </span>
+              <UButton
+                v-if="member.role !== 'owner' && (isOwner || member.userId === me?.id)" color="error" variant="ghost"
+                @click="removing = member"
+              >{{ member.userId === me?.id ? "Keluar" : "Keluarkan" }}</UButton>
+            </li>
+          </ul>
+          <div v-if="isOwner" class="mt-6">
+            <div class="flex flex-wrap gap-2">
+              <USelect
+                v-model="inviteRole" aria-label="Akses anggota baru" class="w-40"
+                :items="[{ value: 'editor', label: ROLE_LABELS.editor }, { value: 'viewer', label: ROLE_LABELS.viewer }]"
+              />
+              <UButton variant="outline" loading-auto @click="createInvite">Buat link undangan</UButton>
             </div>
-            <p class="mt-2 text-sm text-muted">Berlaku 7 hari untuk satu orang. Link ini hanya tampil sekali.</p>
+            <div v-if="inviteLink" class="mt-3">
+              <div class="flex gap-2">
+                <UInput :model-value="inviteLink" readonly aria-label="Link undangan" class="flex-1" />
+                <UButton icon="i-lucide-copy" color="neutral" variant="outline" aria-label="Salin link" @click="copyInvite" />
+              </div>
+              <p class="mt-2 text-sm text-muted">Berlaku 7 hari untuk satu orang. Link ini hanya tampil sekali.</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <InvitationSettings v-if="isOwner" :wedding-id="id" />
+        <section class="sheet p-5 sm:p-6">
+          <h2 class="font-display text-xl text-highlighted">Pengingat</h2>
+          <USwitch
+            v-model="reminders" class="mt-4" label="Kirim pengingat ke email saya"
+            description="Dikirim 7 hari dan 1 hari sebelum tenggat, di hari H tenggat, dan sehari setelah terlewat."
+            @update:model-value="saveReminders"
+          />
+        </section>
 
-      <section v-if="isOwner" class="sheet p-5 sm:p-6">
-        <h2 class="font-display text-xl text-highlighted">Hapus pernikahan</h2>
-        <p class="mt-2 text-muted">Semua tugas, budget, vendor, dan tamu ikut terhapus dan tidak bisa dikembalikan.</p>
-        <UButton class="mt-4" color="error" variant="outline" @click="deleting = true">Hapus pernikahan</UButton>
-      </section>
+        <section v-if="isOwner" class="sheet p-5 sm:p-6">
+          <h2 class="font-display text-xl text-highlighted">Hapus pernikahan</h2>
+          <p class="mt-2 text-muted">Semua tugas, budget, vendor, dan tamu ikut terhapus dan tidak bisa dikembalikan.</p>
+          <UButton class="mt-4" color="error" variant="outline" @click="deleting = true">Hapus pernikahan</UButton>
+        </section>
+      </div>
     </div>
 
     <UModal

@@ -49,7 +49,7 @@ const coming = computed(() => guests.items.value.reduce((sum, g) => sum + coming
         <BarMeter :segments="rsvpSegments(guests.items.value)" />
       </NuxtLink>
     </div>
-    <div class="grid items-start gap-5 lg:grid-cols-2">
+    <div class="grid gap-5 lg:grid-cols-2">
       <section class="sheet p-5 sm:p-6">
         <h2 class="font-display text-xl text-highlighted">Tugas terdekat</h2>
         <p v-if="!openTasks.length" class="mt-3 text-muted">Tidak ada tugas terbuka.</p>
