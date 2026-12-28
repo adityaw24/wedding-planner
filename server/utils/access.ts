@@ -2,12 +2,17 @@ import { and, eq } from "drizzle-orm";
 import type { H3Event } from "h3";
 import { z } from "zod";
 import type { Role } from "../../shared/constants";
+import { isDemoUser } from "../../shared/demo";
 import { members } from "../db/schema";
 
 const RANK: Record<Role, number> = { viewer: 0, editor: 1, owner: 2 };
 
 export function notFound() {
   return createError({ statusCode: 404, message: "Data tidak ditemukan" });
+}
+
+export function demoReadOnly() {
+  return createError({ statusCode: 403, message: "Akun demo hanya bisa melihat. Buat akun sendiri untuk mengubah data." });
 }
 
 export async function getUser(event: H3Event) {
@@ -18,6 +23,7 @@ export async function getUser(event: H3Event) {
 export async function requireUser(event: H3Event) {
   const user = await getUser(event);
   if (!user) throw createError({ statusCode: 401, message: "Silakan masuk dulu" });
+  if (isDemoUser(user) && event.method !== "GET" && event.method !== "HEAD") throw demoReadOnly();
   return user;
 }
 

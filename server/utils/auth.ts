@@ -7,6 +7,8 @@ import type { Email } from "./emails";
 
 /** Not awaited by the request, so response time does not reveal whether an email is registered. */
 function mailInBackground(to: string, email: Email) {
+  // Demo accounts: this domain never exists, so sending would only bounce.
+  if (to.endsWith(".invalid")) return;
   waitUntil(
     sendMail(to, email)
       .catch((err: unknown) => console.error(`mail: "${email.subject}" failed`, err instanceof Error ? err.message : err)),

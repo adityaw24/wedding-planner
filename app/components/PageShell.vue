@@ -16,6 +16,7 @@ const navbar = computed(() => props.tone
       </UDashboardNavbar>
     </template>
     <template #body>
+      <DemoBar />
       <UAlert v-if="error" color="error" variant="subtle" title="Data gagal dimuat. Muat ulang halaman ini." />
       <slot v-else />
     </template>

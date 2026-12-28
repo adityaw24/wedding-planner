@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ROLE_LABELS } from "~~/shared/constants";
+import { isDemoUser } from "~~/shared/demo";
 import { updateWeddingSchema, weddingSchema } from "~~/shared/schemas";
 
 const { id, wedding, refresh, isOwner } = useWedding();
@@ -108,7 +109,7 @@ async function deleteWedding() {
                 <span class="block truncate text-sm text-muted">{{ member.email }}, {{ ROLE_LABELS[member.role] }}</span>
               </span>
               <UButton
-                v-if="member.role !== 'owner' && (isOwner || member.userId === me?.id)" color="error" variant="ghost"
+                v-if="member.role !== 'owner' && !isDemoUser(me) && (isOwner || member.userId === me?.id)" color="error" variant="ghost"
                 @click="removing = member"
               >{{ member.userId === me?.id ? "Keluar" : "Keluarkan" }}</UButton>
             </li>
@@ -131,7 +132,7 @@ async function deleteWedding() {
           </div>
         </section>
 
-        <section class="sheet p-5 sm:p-6">
+        <section v-if="!isDemoUser(me)" class="sheet p-5 sm:p-6">
           <h2 class="font-display text-xl text-highlighted">Pengingat</h2>
           <USwitch
             v-model="reminders" class="mt-4" label="Kirim pengingat ke email saya"

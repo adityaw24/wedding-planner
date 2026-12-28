@@ -36,6 +36,10 @@ Anggota diundang lewat link di Pengaturan. Link berlaku 7 hari untuk satu orang.
 
 Pemilik dan editor bisa membuat link rundown untuk keluarga dan vendor. Link terbuka tanpa akun dan hanya menampilkan rundown, nama pernikahan, tanggal, dan tempat. Link berlaku sampai dimatikan.
 
+## Demo
+
+`/demo` membuka contoh pernikahan dengan data karangan, tanpa akun. Data dibuat otomatis saat pertama dibuka dan disusun ulang bila umurnya lebih dari sehari, supaya tanggalnya selalu masuk akal. Akun demo hanya bisa melihat; semua perubahan ditolak di server.
+
 ## Pengingat email
 
 Setiap pagi sekitar pukul 07.00 WIB, Vercel Cron memanggil `/api/cron/reminders`. Email dikirim untuk tugas dan pembayaran yang jatuh tempo 7 hari lagi, besok, hari ini, atau kemarin.

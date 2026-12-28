@@ -37,5 +37,6 @@ async function submit() {
       <ULink :to="{ path: '/daftar', query: route.query }" class="text-primary">Buat akun</ULink>
       <ULink to="/lupa-password">Lupa password</ULink>
     </div>
+    <UButton to="/demo" block size="lg" color="neutral" variant="outline" icon="i-lucide-eye" class="mt-4">Lihat demo tanpa akun</UButton>
   </AuthShell>
 </template>

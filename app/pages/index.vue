@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ROLE_LABELS, type Role } from "~~/shared/constants";
+import { isDemoUser } from "~~/shared/demo";
 import { createWeddingSchema } from "~~/shared/schemas";
 
 type Summary = {
@@ -40,12 +41,13 @@ async function signOut() {
           <UButton color="neutral" variant="ghost" icon="i-lucide-log-out" @click="signOut">Keluar</UButton>
         </div>
       </div>
+      <DemoBar class="mt-6" />
       <div class="mt-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p class="text-muted">Halo, {{ me?.name }}</p>
           <h1 class="font-display text-4xl text-highlighted">Pernikahan</h1>
         </div>
-        <UButton v-if="weddings.length" size="lg" icon="i-lucide-plus" @click="open = true">Buat pernikahan</UButton>
+        <UButton v-if="weddings.length && !isDemoUser(me)" size="lg" icon="i-lucide-plus" @click="open = true">Buat pernikahan</UButton>
       </div>
       <UAlert v-if="error" class="mt-6" color="error" variant="subtle" title="Data gagal dimuat. Muat ulang halaman ini." />
       <div v-else-if="!weddings.length" class="sheet mt-8">

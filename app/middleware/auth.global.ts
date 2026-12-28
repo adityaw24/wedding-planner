@@ -1,5 +1,5 @@
 const GUEST_ONLY = ["/masuk", "/daftar"];
-const PUBLIC = [...GUEST_ONLY, "/lupa-password", "/reset-password", "/verifikasi"];
+const PUBLIC = [...GUEST_ONLY, "/lupa-password", "/reset-password", "/verifikasi", "/demo"];
 
 export default defineNuxtRouteMiddleware(async (to) => {
   const me = useMe();
