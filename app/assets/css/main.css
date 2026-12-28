@@ -67,11 +67,15 @@
   --bar-rest: #dfe3d4;
 }
 .dark {
-  --page: var(--color-lumut-950);
+  --page: #0b1a13;
+  --ui-bg: #13291f;
+  --ui-bg-muted: #183225;
+  --ui-bg-elevated: #1e3b2d;
+  --ui-border: #29483a;
   --bar-strong: #57b27a;
   --bar-soft: #2d5a40;
   --bar-bad: #c2447a;
-  --bar-rest: #353c31;
+  --bar-rest: #37503f;
 }
 
 @utility bg-page {
@@ -80,10 +84,4 @@
 @utility sheet {
   border-radius: 1rem;
   background-color: var(--ui-bg);
-}
-
-/* Batik kawung: four petals around each crossing. Takes the current text color. */
-@utility kawung {
-  background-color: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cellipse cx='16' cy='16' rx='19' ry='10' transform='rotate(45 16 16)'/%3E%3Cellipse cx='48' cy='16' rx='19' ry='10' transform='rotate(-45 48 16)'/%3E%3Cellipse cx='16' cy='48' rx='19' ry='10' transform='rotate(-45 16 48)'/%3E%3Cellipse cx='48' cy='48' rx='19' ry='10' transform='rotate(45 48 48)'/%3E%3C/g%3E%3Cg%3E%3Cellipse cx='16' cy='16' rx='6' ry='1.6' transform='rotate(45 16 16)'/%3E%3Cellipse cx='48' cy='16' rx='6' ry='1.6' transform='rotate(-45 48 16)'/%3E%3Cellipse cx='16' cy='48' rx='6' ry='1.6' transform='rotate(-45 16 48)'/%3E%3Cellipse cx='48' cy='48' rx='6' ry='1.6' transform='rotate(45 48 48)'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 64px 64px;
 }

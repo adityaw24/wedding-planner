@@ -49,6 +49,13 @@ const coming = computed(() => guests.items.value.reduce((sum, g) => sum + coming
         <BarMeter :segments="rsvpSegments(guests.items.value)" />
       </NuxtLink>
     </div>
+    <section v-if="wedding && openTasks.length" class="sheet p-5 sm:p-6">
+      <div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-4">
+        <h2 class="font-display text-2xl text-highlighted">Menuju hari H</h2>
+        <ULink :to="`/w/${id}/tugas`" class="font-medium text-primary">Lihat semua tugas</ULink>
+      </div>
+      <MonthPath :tasks="tasks.items.value" :from="now" :wedding-date="wedding.weddingDate" />
+    </section>
     <div class="grid gap-5 lg:grid-cols-2">
       <section class="sheet p-5 sm:p-6">
         <h2 class="font-display text-xl text-highlighted">Tugas terdekat</h2>

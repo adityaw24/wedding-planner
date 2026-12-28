@@ -9,7 +9,6 @@ import { isPublicAddress } from "../server/utils/public-address";
 import { buildReminder } from "../shared/reminders";
 import { safeNext } from "../shared/redirect";
 import { guestSchema, vendorSchema } from "../shared/schemas";
-import { inviteTokenFrom, isAllowedEmail } from "../shared/signup";
 
 const guest: GuestRow = { name: "Sari", groupName: null, side: "both", pax: 2, phone: "+62 812-3456", rsvp: "yes", notes: null };
 
@@ -79,23 +78,6 @@ describe("schemas", () => {
   });
   test("a partial update only contains the fields that were sent", () => {
     expect(guestSchema.partial().parse({ pax: 3 })).toEqual({ pax: 3 });
-  });
-});
-
-describe("sign-up", () => {
-  test("an empty list allows nobody", () => {
-    expect(isAllowedEmail("a@b.test", undefined)).toBe(false);
-    expect(isAllowedEmail("a@b.test", " , ")).toBe(false);
-  });
-  test("matches whole emails and whole domains only", () => {
-    expect(isAllowedEmail("Rani@B.test", "x@y.test, rani@b.test")).toBe(true);
-    expect(isAllowedEmail("a@b.test", "@b.test")).toBe(true);
-    expect(isAllowedEmail("a@evilb.test", "@b.test")).toBe(false);
-    expect(isAllowedEmail("xrani@b.test", "rani@b.test")).toBe(false);
-  });
-  test("reads the token from invite paths only", () => {
-    expect(inviteTokenFrom("/gabung/a-b_1")).toBe("a-b_1");
-    expect(inviteTokenFrom("/w/a")).toBeNull();
   });
 });
 

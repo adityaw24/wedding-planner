@@ -166,8 +166,8 @@ const togglePaid = (row: Payment) => payments.save(row.id, { paidOn: row.paidOn 
       <UFormField label="Pos budget" name="budgetItemId" required><USelect v-model="payment.budgetItemId" :items="itemOptions" class="w-full" /></UFormField>
       <UFormField label="Keterangan" name="label" required><UInput v-model="payment.label" placeholder="DP 30%" class="w-full" /></UFormField>
       <UFormField label="Jumlah" name="amount" required><MoneyInput v-model="payment.amount" /></UFormField>
-      <UFormField label="Jatuh tempo" name="dueDate"><UInput v-model.nullable="payment.dueDate" type="date" class="w-full" /></UFormField>
-      <UFormField label="Tanggal bayar" name="paidOn" help="Kosongkan kalau belum dibayar."><UInput v-model.nullable="payment.paidOn" type="date" class="w-full" /></UFormField>
+      <UFormField label="Jatuh tempo" name="dueDate"><DateInput v-model="payment.dueDate" clearable /></UFormField>
+      <UFormField label="Tanggal bayar" name="paidOn" help="Kosongkan kalau belum dibayar."><DateInput v-model="payment.paidOn" clearable /></UFormField>
     </FormModal>
   </PageShell>
 </template>

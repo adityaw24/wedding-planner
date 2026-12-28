@@ -34,12 +34,16 @@ const layout = ({ origin, title, preview, body, footer }: Layout) => `<!DOCTYPE 
 <div style="display:none;max-height:0;overflow:hidden">${escape(preview)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#eff3e6"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
-<tr><td bgcolor="#143626" style="border-radius:16px 16px 0 0;font-size:0;line-height:0"><img src="${escape(origin)}/email/kawung.png" width="560" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:16px 16px 0 0"></td></tr>
-<tr><td bgcolor="#143626" style="padding:20px 28px 28px">
-<p style="margin:0 0 8px;${SANS};font-size:14px;font-weight:600;color:#ebdc5e">Wedding Planner</p>
-<h1 style="margin:0;${SERIF};font-size:30px;line-height:1.2;color:#ffffff">${escape(title)}</h1>
+<tr><td bgcolor="#143626" style="border-radius:24px 24px 0 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="top" style="padding:32px 0 32px 28px">
+<p style="margin:0 0 12px;${SANS};font-size:14px;font-weight:600;color:#ebdc5e">Wedding Planner</p>
+<h1 style="margin:0;${SERIF};font-size:32px;line-height:1.15;color:#ffffff">${escape(title)}</h1>
+</td>
+<td width="46%" align="right" valign="bottom" style="padding-top:16px;font-size:0;line-height:0"><img src="${escape(origin)}/email/penjor.png" width="240" alt="" style="display:block;width:100%;max-width:240px;height:auto;border:0"></td>
+</tr></table>
 </td></tr>
-<tr><td bgcolor="#ffffff" style="padding:28px 28px 12px;border-radius:0 0 16px 16px">${body}</td></tr>
+<tr><td bgcolor="#ffffff" style="padding:28px 28px 12px;border-radius:0 0 24px 24px">${body}</td></tr>
 <tr><td style="padding:20px 28px;${SANS};font-size:13px;line-height:1.6;color:${MUTED}">${escape(footer)}</td></tr>
 </table>
 </td></tr></table>
@@ -108,10 +112,13 @@ export function reminderEmail({ origin, name }: Person, sections: ReminderSectio
 
   const html = sections.map((section) => {
     const groups = section.groups.map((group) => {
+      const [field, ink, line] = group.late ? ["#ac2a50", "#ffffff", "#c9587a"] : ["#ebdc5e", "#0a2017", "#cfc046"];
       const rows = group.items.map((item) =>
-        `<tr><td style="padding:12px 0;border-top:1px solid #dcdfd1;${SANS};font-size:16px;line-height:1.5;color:${INK}">${escape(item)}</td></tr>`).join("");
-      return `<p style="margin:20px 0 8px;${SANS};font-size:14px;font-weight:600;color:${group.late ? "#ac2a50" : "#2a6d48"}">${escape(group.heading)}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table>`;
+        `<tr><td style="padding:10px 0;border-top:1px solid ${line};${SANS};font-size:16px;line-height:1.5;color:${ink}">${escape(item)}</td></tr>`).join("");
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0"><tr><td bgcolor="${field}" style="padding:16px 20px 8px;border-radius:16px">
+<p style="margin:0 0 10px;${SERIF};font-size:20px;line-height:1.25;color:${ink}">${escape(group.heading)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table>
+</td></tr></table>`;
     }).join("");
     return `<h2 style="margin:24px 0 0;${SERIF};font-size:24px;line-height:1.25;color:${INK}">${escape(section.title)}</h2>${groups}<div style="height:16px"></div>${button("Buka di planner", url(section))}`;
   }).join("");

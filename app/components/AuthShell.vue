@@ -5,10 +5,9 @@ useHead({ title: () => `${props.title} · Wedding Planner` });
 
 <template>
   <main class="grid min-h-dvh grid-rows-[auto_1fr] bg-page lg:grid-cols-2 lg:grid-rows-1">
-    <div class="relative overflow-hidden bg-pandan-900 px-6 py-8 text-white sm:px-10 lg:flex lg:flex-col lg:justify-end lg:p-14">
-      <div class="kawung absolute inset-0 text-janur-300/25 lg:[mask-size:112px_112px]" aria-hidden="true" />
-      <div class="absolute inset-0 bg-linear-to-t from-pandan-900 via-pandan-900/80 to-pandan-900/10 max-lg:bg-linear-to-r" aria-hidden="true" />
-      <div class="relative">
+    <div class="relative overflow-hidden bg-pandan-900 px-6 py-8 text-white sm:px-10 lg:flex lg:max-h-dvh lg:flex-col lg:p-14 lg:pr-0 lg:pb-0">
+      <img src="/penjor.svg" alt="" width="720" height="620" class="order-last object-contain object-right-bottom max-lg:absolute max-lg:-right-8 max-lg:bottom-0 max-lg:h-4/5 max-lg:w-auto lg:min-h-0 lg:w-full lg:flex-1">
+      <div class="relative max-lg:max-w-3/5 lg:pr-14">
         <p class="font-semibold text-janur-300">Wedding Planner</p>
         <p class="mt-2 font-display text-2xl leading-tight text-balance lg:mt-4 lg:text-6xl">Dari lamaran sampai sah, semua tercatat.</p>
         <p class="mt-5 hidden max-w-md text-lg text-white/80 lg:block">Tugas, budget, vendor, dan tamu di satu tempat, dikerjakan bareng pasangan dan keluarga.</p>

@@ -5,7 +5,7 @@ defineProps<{ category: Category }>();
 </script>
 
 <template>
-  <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-    <UIcon :name="CATEGORY_ICONS[category]" class="size-4.5" />
+  <span class="grid size-10 shrink-0 place-items-center rounded-xl" :class="CATEGORY_TINTS[category]">
+    <UIcon :name="CATEGORY_ICONS[category]" class="size-5" />
   </span>
 </template>

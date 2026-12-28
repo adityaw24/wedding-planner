@@ -81,7 +81,7 @@ const toggle = (task: Task) => save(task.id, { done: !task.done }).catch(() => {
     <FormModal v-model:open="open" :title="editing ? 'Ubah tugas' : 'Tambah tugas'" :schema="taskSchema" :state="state" :save="(v) => save(editing, v)">
       <UFormField label="Tugas" name="title" required><UInput v-model="state.title" class="w-full" /></UFormField>
       <UFormField label="Kategori" name="category" required><USelect v-model="state.category" :items="[...CATEGORIES]" class="w-full" /></UFormField>
-      <UFormField label="Tenggat" name="dueDate"><UInput v-model.nullable="state.dueDate" type="date" class="w-full" /></UFormField>
+      <UFormField label="Tenggat" name="dueDate"><DateInput v-model="state.dueDate" clearable /></UFormField>
       <UFormField label="Penanggung jawab" name="assigneeId"><OptionalSelect v-model="state.assigneeId" :items="people" empty-label="Belum ditentukan" /></UFormField>
       <UFormField label="Catatan" name="notes"><UTextarea v-model.nullable="state.notes" class="w-full" /></UFormField>
     </FormModal>

@@ -7,7 +7,7 @@ const state = defineModel<{ title: string; weddingDate: string; venue: string | 
     <UInput v-model="state.title" placeholder="Rani & Bayu" class="w-full" />
   </UFormField>
   <UFormField label="Tanggal" name="weddingDate" required>
-    <UInput v-model="state.weddingDate" type="date" class="w-full" />
+    <DateInput :model-value="state.weddingDate" @update:model-value="(date) => { state.weddingDate = date ?? '' }" />
   </UFormField>
   <UFormField label="Lokasi" name="venue">
     <UInput v-model.nullable="state.venue" class="w-full" />

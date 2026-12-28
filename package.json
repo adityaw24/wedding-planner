@@ -12,6 +12,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@internationalized/date": "3.12.4",
     "@nuxt/ui": "^4.13.3",
     "@vercel/functions": "^4.0.8",
     "better-auth": "^1.7.32",

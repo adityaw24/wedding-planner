@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { createWedding, linkIn, password, randomIp, signUp } from "./helpers";
 
-test("sign up, create a wedding, then manage tasks, budget and guests", async ({ browser }) => {
+test("sign up, create a wedding, then manage tasks, budget and guests", async ({ browser }, info) => {
   const context = await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": randomIp() } });
   const page = await context.newPage();
   const problems: string[] = [];
@@ -35,7 +35,17 @@ test("sign up, create a wedding, then manage tasks, budget and guests", async ({
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Buat pernikahan" }).click();
   await page.getByLabel("Nama pernikahan").fill("Rani & Bayu");
-  await page.getByLabel("Tanggal").fill("2030-06-15");
+  await page.getByRole("button", { name: "Tanggal" }).click();
+  // The heading zooms out from days to months to years.
+  const calendar = page.locator("[data-slot=content]").filter({ has: page.getByRole("button", { name: "Hari ini" }) });
+  const heading = calendar.locator("[data-slot=heading] button");
+  await heading.click();
+  await heading.click();
+  await calendar.getByText("2030", { exact: true }).click();
+  await calendar.getByText("Jun", { exact: true }).click();
+  await page.screenshot({ path: info.outputPath("kalender.png") });
+  await calendar.locator("[data-value='2030-06-15']").click();
+  await expect(page.getByRole("button", { name: "Tanggal" })).toHaveText("Sabtu, 15 Juni 2030");
   await page.getByLabel("Total anggaran").fill("100000000");
   await expect(page.getByLabel("Total anggaran")).toHaveValue("100.000.000");
   await page.getByRole("button", { name: "Simpan" }).click();
@@ -45,6 +55,16 @@ test("sign up, create a wedding, then manage tasks, budget and guests", async ({
   await page.getByRole("link", { name: "Tugas", exact: true }).click();
   await page.getByRole("checkbox", { name: "Selesai: Survei dan booking venue" }).click();
   await expect(page.getByRole("heading", { name: "Selesai (1)" })).toBeVisible();
+
+  // A due date can be set and cleared again.
+  await page.getByRole("button", { name: "Tambah tugas" }).click();
+  await page.getByRole("button", { name: "Tenggat" }).click();
+  await page.getByRole("button", { name: "Hari ini" }).click();
+  await expect(page.getByRole("button", { name: "Tenggat" })).toHaveText(new RegExp(String(new Date().getFullYear())));
+  await page.getByRole("button", { name: "Tenggat" }).click();
+  await page.getByRole("button", { name: "Kosongkan" }).click();
+  await expect(page.getByRole("button", { name: "Tenggat" })).toHaveText("Pilih tanggal");
+  await page.getByRole("button", { name: "Batal" }).click();
 
   await page.getByRole("link", { name: "Budget", exact: true }).click();
   await page.getByRole("button", { name: "Tambah pos" }).click();

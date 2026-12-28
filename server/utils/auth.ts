@@ -1,19 +1,9 @@
 import { waitUntil } from "@vercel/functions";
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { safeNext } from "../../shared/redirect";
-import { INVITE_HEADER, isAllowedEmail } from "../../shared/signup";
 import * as schema from "../db/schema";
 import type { Email } from "./emails";
-
-/** New accounts need a listed email or a valid invite link. */
-async function maySignUp(email: string, inviteToken: string | null | undefined) {
-  if (isAllowedEmail(email, process.env.SIGNUP_ALLOWED_EMAILS)) return true;
-  if (!inviteToken) return false;
-  const [invite] = await useDb().select({ id: schema.invites.id }).from(schema.invites).where(validInvite(inviteToken));
-  return Boolean(invite);
-}
 
 /** Not awaited by the request, so response time does not reveal whether an email is registered. */
 function mailInBackground(to: string, email: Email) {
@@ -63,17 +53,18 @@ function create() {
         mailInBackground(user.email, verificationEmail({ origin: baseURL, name: user.name }, link));
       },
     },
-    hooks: {
-      // Must run before the sign-up itself: with email verification on, Better Auth turns a refusal
-      // from a database hook into a fake success. Add new sign-up methods here too.
-      before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path !== "/sign-up/email") return;
-        if (await maySignUp(String(ctx.body?.email ?? ""), ctx.headers?.get(INVITE_HEADER))) return;
-        throw new APIError("FORBIDDEN", { code: "SIGNUP_CLOSED", message: "Sign-up needs an invite" });
-      }),
-    },
     // Serverless instances do not share memory, so limits are counted in the database.
-    rateLimit: { storage: "database" },
+    // Anyone can sign up, so requests that send an email are also limited per hour and address.
+    rateLimit: {
+      // Explicit, because the default depends on NODE_ENV being set when the server starts.
+      enabled: !import.meta.dev,
+      storage: "database",
+      customRules: {
+        "/sign-up/email": { window: 3600, max: 20 },
+        "/send-verification-email": { window: 3600, max: 20 },
+        "/request-password-reset": { window: 3600, max: 20 },
+      },
+    },
     advanced: { database: { generateId: "uuid" } },
   });
 }

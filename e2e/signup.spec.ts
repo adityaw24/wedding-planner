@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { createWedding, linkIn, mailTo, password, randomIp, signUp } from "./helpers";
 
-test("without an invite, sign-up is refused; with one, the guest can join", async ({ browser, playwright }) => {
+test("anyone can sign up, and an invite link leads back to the wedding", async ({ browser, playwright }) => {
   const owner = await signUp(playwright, "Pemilik");
   const wedding = await createWedding(owner.request);
   const { path } = await (await owner.request.post(`/api/weddings/${wedding}/invites`, { data: { role: "editor" } })).json();
 
   const page = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": randomIp() } })).newPage();
-  const email = `${randomUUID()}@uninvited.test`;
+  let email = `${randomUUID()}@uninvited.test`;
   const fill = async () => {
     await page.waitForLoadState("networkidle");
     await page.getByLabel("Nama").fill("Bayu");
@@ -17,12 +17,16 @@ test("without an invite, sign-up is refused; with one, the guest can join", asyn
     await page.getByRole("button", { name: "Buat akun" }).click();
   };
 
-  await page.goto("/daftar");
+  // Without an invite: an own, empty account.
+  await page.goto("/masuk");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Buat akun" }).click();
   await fill();
-  await expect(page.getByText(/hanya bisa dibuat lewat link undangan/)).toBeVisible();
-  await page.goto("/daftar?next=/gabung/token-palsu");
-  await fill();
-  await expect(page.getByText(/hanya bisa dibuat lewat link undangan/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cek email kamu" })).toBeVisible();
+  await page.goto(await linkIn(email, "verifikasi"));
+  await expect(page.getByText("Mulai dari tanggalnya")).toBeVisible();
+  await page.context().clearCookies();
+  email = `${randomUUID()}@invited.test`;
 
   await page.goto(path);
   await page.waitForLoadState("networkidle");
@@ -88,4 +92,14 @@ test("an account only works after its email is verified", async ({ page, playwri
   await expect.poll(async () => (await mailTo(email, "Kamu sudah punya akun")).length).toBe(1);
   expect((await other.post("/api/auth/sign-in/email", { data: { email, password: "password-orang-lain" } })).status()).toBe(401);
   expect((await other.post("/api/auth/sign-in/email", { data: { email, password } })).status()).toBe(200);
+});
+
+test("one address cannot sign up without limit", async ({ playwright }) => {
+  const request = await playwright.request.newContext({
+    baseURL: "http://localhost:3100", extraHTTPHeaders: { "x-forwarded-for": randomIp(), origin: "http://localhost:3100" },
+  });
+  // Invalid on purpose: the limit counts attempts, and no account or email is needed to test it.
+  const attempt = async () => (await request.post("/api/auth/sign-up/email", { data: { name: "X", email: "x", password } })).status();
+  for (let i = 0; i < 20; i++) expect(await attempt()).toBe(400);
+  expect(await attempt()).toBe(429);
 });
