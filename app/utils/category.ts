@@ -9,7 +9,8 @@ export const CATEGORY_ICONS: Record<Category, string> = {
   "Undangan & suvenir": "i-lucide-gift",
   "Hiburan": "i-lucide-music",
   "Administrasi": "i-lucide-file-text",
-  "Seserahan & cincin": "i-lucide-gem",
+  "Seserahan": "i-lucide-shopping-basket",
+  "Cincin": "i-lucide-gem",
   "Transportasi": "i-lucide-car",
   "Lainnya": "i-lucide-sparkles",
 };
@@ -32,7 +33,8 @@ export const CATEGORY_TINTS: Record<Category, string> = {
   "Undangan & suvenir": tint.pink,
   "Hiburan": tint.violet,
   "Administrasi": tint.teal,
-  "Seserahan & cincin": tint.yellow,
+  "Seserahan": tint.pink,
+  "Cincin": tint.yellow,
   "Transportasi": tint.orange,
   "Lainnya": tint.pink,
 };

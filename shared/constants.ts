@@ -30,7 +30,7 @@ export const RSVP_LABELS: Record<RsvpStatus, string> = { pending: "Belum jawab",
 /** Shared by tasks, vendors and budget items. */
 export const CATEGORIES = [
   "Venue", "Katering", "Dekorasi", "Busana & rias", "Foto & video", "Undangan & suvenir",
-  "Hiburan", "Administrasi", "Seserahan & cincin", "Transportasi", "Lainnya",
+  "Hiburan", "Administrasi", "Seserahan", "Cincin", "Transportasi", "Lainnya",
 ] as const;
 
 export type Category = (typeof CATEGORIES)[number];

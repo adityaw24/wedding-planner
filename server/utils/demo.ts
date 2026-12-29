@@ -35,7 +35,7 @@ const BUDGET = [
   { name: "Dokumentasi", category: "Foto & video", planned: 15, actual: 14, vendor: "Cahaya Foto", payments: [["DP", 5, 240, true], ["Pelunasan", 9, 7, false]] },
   { name: "Rias dan busana", category: "Busana & rias", planned: 12, actual: 12, vendor: "Sanggar Rias Ayu", payments: [["DP", 4, 200, true], ["Pelunasan", 8, 14, false]] },
   { name: "Dekorasi", category: "Dekorasi", planned: 25, actual: null, vendor: null, payments: [] },
-  { name: "Cincin", category: "Seserahan & cincin", planned: 10, actual: 9.5, vendor: null, payments: [["Lunas", 9.5, 160, true]] },
+  { name: "Cincin", category: "Cincin", planned: 10, actual: 9.5, vendor: null, payments: [["Lunas", 9.5, 160, true]] },
   { name: "Undangan dan suvenir", category: "Undangan & suvenir", planned: 8, actual: null, vendor: null, payments: [] },
 ] as const;
 const GUESTS = [

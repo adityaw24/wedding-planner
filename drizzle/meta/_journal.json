@@ -36,6 +36,13 @@
       "when": 1798436113832,
       "tag": "0004_rundown_and_gifts",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798513072734,
+      "tag": "0005_split_gift_and_ring_category",
+      "breakpoints": true
     }
   ]
 }
