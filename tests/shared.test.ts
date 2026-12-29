@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { publicUrl } from "../shared/analytics";
-import { summarizeBudget } from "../shared/budget";
+import { summarizeBudget, summarizeGifts } from "../shared/budget";
 import { buildChecklist, CHECKLIST_TEMPLATE } from "../shared/checklist";
 import { csvToGuests, guestsToCsv, parseCsv, type GuestRow } from "../shared/csv";
 import { addDays, daysBetween, today } from "../shared/dates";
@@ -37,8 +37,24 @@ test("budget uses the actual price when known and counts only paid payments", ()
   const summary = summarizeBudget(
     [{ id: "a", planned: 100, actual: 120 }, { id: "b", planned: 50, actual: null }, { id: "c", planned: 30, actual: 0 }],
     [{ budgetItemId: "a", amount: 40, paidOn: "2027-01-01" }, { budgetItemId: "a", amount: 80, paidOn: null }],
+    [],
   );
   expect(summary).toEqual({ planned: 180, committed: 170, paid: 40, unpaid: 130 });
+});
+
+test("a category can be typed in, but not left empty or endless", () => {
+  const parse = (category?: string) => vendorSchema.safeParse({ name: "A", category, status: "booked" });
+  expect(parse("  Bulan madu ").data?.category).toBe("Bulan madu");
+  for (const bad of [undefined, "", "   ", "x".repeat(41)]) expect(parse(bad).success).toBe(false);
+});
+
+test("the gift list adds to the budget, and bought gifts count as paid", () => {
+  const gifts = [
+    { price: 30, status: "packed" as const }, { price: 20, status: "bought" as const }, { price: 50, status: "planned" as const }, { price: null, status: "bought" as const },
+  ];
+  expect(summarizeGifts(gifts)).toEqual({ total: 100, paid: 50, count: 4, bought: 3, unpriced: 1 });
+  expect(summarizeBudget([{ id: "a", planned: 200, actual: null }], [{ budgetItemId: "a", amount: 10, paidOn: "2027-01-01" }], gifts))
+    .toEqual({ planned: 300, committed: 300, paid: 60, unpaid: 240 });
 });
 
 describe("csv", () => {

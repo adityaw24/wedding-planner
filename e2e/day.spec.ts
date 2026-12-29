@@ -58,6 +58,17 @@ test("seserahan keeps status and total", async ({ browser, playwright }) => {
   await expect(page.getByRole("combobox", { name: "Status: Perhiasan" })).toHaveText("Sudah dibeli");
   await page.reload();
   await expect(page.getByRole("combobox", { name: "Status: Perhiasan" })).toHaveText("Sudah dibeli");
+  // The list is part of the budget, without a budget line typed in by hand.
+  await page.locator("[data-slot=body]:has(.sheet)").getByRole("link", { name: "Budget" }).first().click();
+  const line = page.getByRole("row", { name: /Daftar seserahan/ });
+  await expect(line).toContainText("1 dari 12 barang sudah dibeli, 11 belum ada harga");
+  await expect(line.getByRole("cell", { name: "Rp 7.500.000", exact: true })).toHaveCount(2);
+  await expect(line.getByRole("button")).toHaveCount(0);
+  await expect(page.getByText("Seserahan mungkin terhitung dua kali")).toBeHidden();
+  expect((await request.post(`/api/weddings/${wedding}/budget`, { data: { name: "Hantaran", category: "Seserahan", planned: 500_000 } })).status()).toBe(201);
+  await page.reload();
+  await expect(page.getByText("Seserahan mungkin terhitung dua kali")).toBeVisible();
+  await expect(page.getByText("Rp 8.000.000").first()).toBeVisible();
   const url = await request.post(`/api/weddings/${wedding}/gifts`, { data: { name: "x", recipient: "bride", status: "planned", url: "javascript:alert(1)" } });
   expect(url.status()).toBe(400);
 });

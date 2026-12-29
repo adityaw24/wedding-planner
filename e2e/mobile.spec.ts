@@ -88,6 +88,12 @@ for (const viewport of SIZES) {
     await visit("ringkasan", `/w/${wedding}`);
     await visit("tugas", `/w/${wedding}/tugas`);
     await dialog("tugas", "Tambah tugas", "Tenggat");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Kategori" }).click();
+    await page.getByPlaceholder("Cari atau tulis kategori baru").fill("Foto");
+    await expect(page.getByRole("option", { name: 'Buat "Foto"' })).toBeInViewport({ ratio: 1 });
+    await page.waitForTimeout(300);
+    await check("tugas-kategori");
     await visit("budget", `/w/${wedding}/budget`);
     await dialog("budget", "Tambah pembayaran", "Tanggal bayar");
     await visit("vendor", `/w/${wedding}/vendor`);

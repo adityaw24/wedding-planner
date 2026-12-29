@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Vendor } from "~/types";
-import { CATEGORIES, type Category, VENDOR_STATUS_LABELS, type VendorStatus } from "~~/shared/constants";
+import { VENDOR_STATUS_LABELS, type VendorStatus } from "~~/shared/constants";
 import { vendorSchema } from "~~/shared/schemas";
 
 const { canEdit } = useWedding();
@@ -11,7 +11,7 @@ const statusItems = toItems(VENDOR_STATUS_LABELS);
 const statusColor = { considering: "neutral", contacted: "warning", booked: "success", rejected: "error" } as const;
 
 const blank = () => ({
-  name: "", category: undefined as Category | undefined, status: "considering" as VendorStatus, contactName: null as string | null,
+  name: "", category: undefined as string | undefined, status: "considering" as VendorStatus, contactName: null as string | null,
   phone: null as string | null, price: null as number | null, contractUrl: null as string | null, notes: null as string | null,
 });
 const open = ref(false);
@@ -60,7 +60,7 @@ function edit(vendor?: Vendor) {
     <FormModal v-model:open="open" :title="editing ? 'Ubah vendor' : 'Tambah vendor'" :schema="vendorSchema" :state="state" :save="(v) => save(editing, v)">
       <UFormField label="Nama vendor" name="name" required><UInput v-model="state.name" class="w-full" /></UFormField>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <UFormField label="Kategori" name="category" required><USelect v-model="state.category" :items="[...CATEGORIES]" class="w-full" /></UFormField>
+        <UFormField label="Kategori" name="category" required><CategorySelect v-model="state.category" /></UFormField>
         <UFormField label="Status" name="status"><USelect v-model="state.status" :items="statusItems" class="w-full" /></UFormField>
         <UFormField label="Nama kontak" name="contactName"><UInput v-model.nullable="state.contactName" class="w-full" /></UFormField>
         <UFormField label="WhatsApp" name="phone"><UInput v-model.nullable="state.phone" type="tel" class="w-full" /></UFormField>

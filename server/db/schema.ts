@@ -2,7 +2,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   bigint, boolean, check, date, index, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
-import { GIFT_RECIPIENTS, GIFT_STATUSES, GUEST_SIDES, ROLES, RSVP_STATUSES, VENDOR_STATUSES, type Category } from "../../shared/constants";
+import { GIFT_RECIPIENTS, GIFT_STATUSES, GUEST_SIDES, ROLES, RSVP_STATUSES, VENDOR_STATUSES } from "../../shared/constants";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -117,7 +117,7 @@ export const tasks = pgTable("tasks", {
   id: id(),
   weddingId: weddingId(),
   title: text("title").notNull(),
-  category: text("category").$type<Category>().notNull(),
+  category: text("category").notNull(),
   dueDate: date("due_date"),
   assigneeId: uuid("assignee_id").references(() => user.id, { onDelete: "set null" }),
   done: boolean("done").notNull().default(false),
@@ -129,7 +129,7 @@ export const vendors = pgTable("vendors", {
   id: id(),
   weddingId: weddingId(),
   name: text("name").notNull(),
-  category: text("category").$type<Category>().notNull(),
+  category: text("category").notNull(),
   status: vendorStatus("status").notNull().default("considering"),
   contactName: text("contact_name"),
   phone: text("phone"),
@@ -143,7 +143,7 @@ export const budgetItems = pgTable("budget_items", {
   id: id(),
   weddingId: weddingId(),
   name: text("name").notNull(),
-  category: text("category").$type<Category>().notNull(),
+  category: text("category").notNull(),
   planned: rupiah("planned").notNull(),
   /** Agreed price. Null until it is known. */
   actual: rupiah("actual"),

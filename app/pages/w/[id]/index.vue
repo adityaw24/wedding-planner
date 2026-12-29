@@ -14,7 +14,7 @@ const gifts = useResource<Gift>("gifts");
 const error = computed(() => [tasks, budget, payments, guests, vendors, rundown, gifts].map((r) => r.error.value).find(Boolean));
 
 const now = today();
-const money = computed(() => summarizeBudget(budget.items.value, payments.items.value));
+const money = computed(() => summarizeBudget(budget.items.value, payments.items.value, gifts.items.value));
 const openTasks = computed(() => tasks.items.value.filter((t) => !t.done));
 const duePayments = computed(() =>
   payments.items.value.filter((p) => !p.paidOn).sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999")).slice(0, 5),

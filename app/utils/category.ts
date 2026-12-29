@@ -1,6 +1,6 @@
 import type { Category } from "~~/shared/constants";
 
-export const CATEGORY_ICONS: Record<Category, string> = {
+const CATEGORY_ICONS: Record<Category, string> = {
   "Venue": "i-lucide-map-pin",
   "Katering": "i-lucide-utensils",
   "Dekorasi": "i-lucide-flower-2",
@@ -24,7 +24,7 @@ const tint = {
 };
 
 /** Decoration only: the icon and the label carry the meaning. */
-export const CATEGORY_TINTS: Record<Category, string> = {
+const CATEGORY_TINTS: Record<Category, string> = {
   "Venue": tint.teal,
   "Katering": tint.orange,
   "Dekorasi": tint.pink,
@@ -38,3 +38,9 @@ export const CATEGORY_TINTS: Record<Category, string> = {
   "Transportasi": tint.orange,
   "Lainnya": tint.pink,
 };
+
+const isBuiltIn = (category: string): category is Category => Object.hasOwn(CATEGORY_ICONS, category);
+
+// Categories the couple made themselves share one icon and colour.
+export const categoryIcon = (category: string) => isBuiltIn(category) ? CATEGORY_ICONS[category] : "i-lucide-tag";
+export const categoryTint = (category: string) => isBuiltIn(category) ? CATEGORY_TINTS[category] : tint.violet;

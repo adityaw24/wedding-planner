@@ -61,7 +61,7 @@ async function fill() {
         <h2 class="text-muted">Total harga</h2>
         <p class="mt-1 mb-5 font-display text-3xl text-highlighted min-[360px]:text-4xl">{{ formatRupiah(total) }}</p>
         <BarMeter :segments="progress" />
-        <p class="mt-4 text-sm text-muted">Total ini tidak ikut dihitung di Budget. Catat satu pos Seserahan di sana kalau perlu.</p>
+        <p class="mt-4 text-sm text-muted">Total ini otomatis masuk ke <ULink :to="`/w/${id}/budget`" class="font-medium text-primary underline">Budget</ULink>. Barang yang sudah dibeli dihitung sebagai sudah dibayar.</p>
       </section>
       <section v-for="group in groups" :key="group.value">
         <h2 class="mb-3 font-display text-2xl text-highlighted">Untuk {{ group.label.toLowerCase() }}</h2>

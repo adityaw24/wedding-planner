@@ -5,7 +5,9 @@ const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 45_000,
+  // GitHub's runners are several times slower than a laptop.
+  timeout: process.env.CI ? 120_000 : 45_000,
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   fullyParallel: true,
   workers: 3,
   reporter: "list",

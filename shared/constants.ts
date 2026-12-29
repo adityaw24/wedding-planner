@@ -27,11 +27,13 @@ export const GUEST_SIDE_LABELS: Record<GuestSide, string> = {
 export const GIFT_STATUS_LABELS: Record<GiftStatus, string> = { planned: "Belum dibeli", bought: "Sudah dibeli", packed: "Sudah dikemas" };
 export const RSVP_LABELS: Record<RsvpStatus, string> = { pending: "Belum jawab", yes: "Hadir", no: "Tidak hadir" };
 
-/** Shared by tasks, vendors and budget items. */
+/** Offered for tasks, vendors and budget items. Couples can also type their own. */
 export const CATEGORIES = [
   "Venue", "Katering", "Dekorasi", "Busana & rias", "Foto & video", "Undangan & suvenir",
   "Hiburan", "Administrasi", "Seserahan", "Cincin", "Transportasi", "Lainnya",
 ] as const;
+
+export const MAX_CATEGORY_LENGTH = 40;
 
 export type Category = (typeof CATEGORIES)[number];
 

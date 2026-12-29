@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CATEGORIES, GIFT_RECIPIENTS, GIFT_STATUSES, GUEST_SIDES, MAX_IMPORT_ROWS, RSVP_STATUSES, VENDOR_STATUSES } from "./constants";
+import { GIFT_RECIPIENTS, GIFT_STATUSES, GUEST_SIDES, MAX_CATEGORY_LENGTH, MAX_IMPORT_ROWS, RSVP_STATUSES, VENDOR_STATUSES } from "./constants";
 
 // Do not use .default() or .transform() on fields here: updates use .partial(),
 // and a default would overwrite stored values that the request did not mention.
@@ -7,7 +7,7 @@ const required = (max: number) => z.string().trim().min(1, "Wajib diisi").max(ma
 const optional = (max: number) => z.string().trim().max(max, `Maksimal ${max} karakter`).nullable().optional();
 const day = z.iso.date("Tanggal tidak valid");
 const amount = z.number("Isi dengan angka").int("Tanpa desimal").min(0, "Tidak boleh minus").max(1_000_000_000_000, "Terlalu besar");
-const category = z.enum(CATEGORIES, "Pilih kategori");
+const category = z.string("Pilih kategori").trim().min(1, "Pilih kategori").max(MAX_CATEGORY_LENGTH, `Maksimal ${MAX_CATEGORY_LENGTH} karakter`);
 // Rendered as a link, so only web addresses: javascript: URLs must not get through.
 const webLink = z.url({ protocol: /^https?$/, error: "Isi dengan link http atau https" }).max(500).nullable().optional();
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Isi jam, misalnya 08:00");

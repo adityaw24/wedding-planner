@@ -69,11 +69,31 @@ test("sign up, create a wedding, then manage tasks, budget and guests", async ({
   await page.getByRole("link", { name: "Budget", exact: true }).click();
   await page.getByRole("button", { name: "Tambah pos" }).click();
   await page.getByLabel("Nama pos").fill("Katering 500 porsi");
-  await page.getByRole("combobox", { name: "Kategori" }).click();
+  await page.getByRole("button", { name: "Kategori" }).click();
   await page.getByRole("option", { name: "Katering" }).click();
   await page.getByLabel("Rencana").fill("120000000");
   await page.getByRole("button", { name: "Simpan" }).click();
   await expect(page.getByText(/melebihi anggaran/)).toContainText("20.000.000");
+
+  // A category of their own, which vendors can then use too. Other spelling of a known one does not make a second.
+  await page.getByRole("button", { name: "Tambah pos" }).click();
+  await page.getByLabel("Nama pos").fill("Tiket pesawat");
+  await page.getByRole("button", { name: "Kategori" }).click();
+  await page.getByPlaceholder("Cari atau tulis kategori baru").fill("Bulan madu");
+  await page.getByRole("option", { name: 'Buat "Bulan madu"' }).click();
+  await page.getByLabel("Rencana").fill("8000000");
+  await page.getByRole("button", { name: "Simpan" }).click();
+  await expect(page.getByRole("row", { name: /Tiket pesawat/ })).toContainText("Bulan madu");
+  await page.getByRole("link", { name: "Vendor", exact: true }).click();
+  await page.getByRole("button", { name: "Tambah vendor" }).click();
+  await page.getByRole("button", { name: "Kategori" }).click();
+  await expect(page.getByRole("option", { name: "Bulan madu" })).toBeVisible();
+  await page.getByPlaceholder("Cari atau tulis kategori baru").fill("bulan MADU");
+  await page.screenshot({ path: info.outputPath("kategori-buat.png") });
+  await page.getByRole("option", { name: 'Buat "bulan MADU"' }).click();
+  await expect(page.getByRole("button", { name: "Kategori" })).toHaveText("Bulan madu");
+  await page.screenshot({ path: info.outputPath("kategori.png") });
+  await page.getByRole("button", { name: "Batal" }).click();
 
   await page.getByRole("link", { name: "Tamu", exact: true }).click();
   await page.getByLabel("File CSV tamu").setInputFiles({
@@ -115,6 +135,8 @@ test("pages fit phone and desktop screens in light and dark", async ({ browser, 
   await add("payments", { budgetItemId: food.id, label: "Pelunasan", amount: 33_500_000, dueDate: "2030-06-01" });
 
   for (const list of ["rundown", "gifts"]) expect((await request.post(`${base}/template`, { data: { list } })).status()).toBe(201);
+  await add("gifts", { name: "Perhiasan", recipient: "bride", status: "bought", price: 7_500_000 });
+  await add("budget", { name: "Kotak hantaran", category: "Seserahan", planned: 1_000_000 });
   const planner = await signUp(playwright, "Wedding organizer");
   await createWedding(planner.request, true);
   await createWedding(planner.request);

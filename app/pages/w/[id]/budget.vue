@@ -1,19 +1,34 @@
 <script setup lang="ts">
 import type { TableColumn } from "@nuxt/ui";
-import type { BudgetItem, Payment, Vendor } from "~/types";
-import { summarizeBudget } from "~~/shared/budget";
-import { CATEGORIES, type Category } from "~~/shared/constants";
+import type { BudgetItem, Gift, Payment, Vendor } from "~/types";
+import { summarizeBudget, summarizeGifts } from "~~/shared/budget";
 import { today } from "~~/shared/dates";
 import { budgetItemSchema, paymentSchema } from "~~/shared/schemas";
 
-const { wedding, canEdit } = useWedding();
+const { id, wedding, canEdit } = useWedding();
 const budget = useResource<BudgetItem>("budget");
 const payments = useResource<Payment>("payments");
 const vendors = useResource<Vendor>("vendors");
-const error = computed(() => budget.error.value ?? payments.error.value ?? vendors.error.value);
+const gifts = useResource<Gift>("gifts");
+const error = computed(() => budget.error.value ?? payments.error.value ?? vendors.error.value ?? gifts.error.value);
 const now = today();
 
-const money = computed(() => summarizeBudget(budget.items.value, payments.items.value));
+const money = computed(() => summarizeBudget(budget.items.value, payments.items.value, gifts.items.value));
+// The gift list shows up as one read-only line. It is calculated, not stored, so it always matches that page.
+const GIFTS_LINE = "gifts";
+const giftList = computed(() => summarizeGifts(gifts.items.value));
+const lines = computed<BudgetItem[]>(() => giftList.value.total
+  ? [...budget.items.value, {
+      id: GIFTS_LINE, name: "Daftar seserahan", category: "Seserahan", planned: giftList.value.total,
+      actual: giftList.value.bought === giftList.value.count ? giftList.value.total : null, vendorId: null,
+    }]
+  : budget.items.value);
+const giftsNote = computed(() => {
+  const { bought, count, unpriced } = giftList.value;
+  return `${bought} dari ${count} barang sudah dibeli${unpriced ? `, ${unpriced} belum ada harga` : ""}`;
+});
+/** Lines typed in by hand that may repeat what the gift list already counts. */
+const possibleDoubles = computed(() => giftList.value.total ? budget.items.value.filter((i) => i.category === "Seserahan") : []);
 const total = computed(() => wedding.value?.totalBudget ?? 0);
 const bar = computed(() => [
   { label: "Dibayar", value: money.value.paid, text: formatRupiah(money.value.paid), tone: "strong" as const },
@@ -21,13 +36,14 @@ const bar = computed(() => [
   { label: "Sisa anggaran", value: total.value - money.value.committed, text: formatRupiah(Math.max(total.value - money.value.committed, 0)), tone: "rest" as const },
 ]);
 const byCategory = computed(() => {
-  const sums = Map.groupBy(budget.items.value, (i) => i.category);
+  const sums = Map.groupBy(lines.value, (i) => i.category);
   const rows = [...sums].map(([category, list]) => ({ category, amount: list.reduce((sum, i) => sum + (i.actual ?? i.planned), 0) }));
   const largest = Math.max(1, ...rows.map((r) => r.amount));
   return rows.sort((x, y) => y.amount - x.amount).map((r) => ({ ...r, width: `${(r.amount / largest) * 100}%` }));
 });
-const paidFor = (itemId: string) =>
-  payments.items.value.filter((p) => p.budgetItemId === itemId && p.paidOn).reduce((sum, p) => sum + p.amount, 0);
+const paidFor = (itemId: string) => itemId === GIFTS_LINE
+  ? giftList.value.paid
+  : payments.items.value.filter((p) => p.budgetItemId === itemId && p.paidOn).reduce((sum, p) => sum + p.amount, 0);
 const vendorItems = computed(() => vendors.items.value.map((v) => ({ value: v.id, label: v.name })));
 const itemOptions = computed(() => budget.items.value.map((i) => ({ value: i.id, label: i.name })));
 const labelOf = (list: { value: string; label: string }[], value: string | null) => list.find((o) => o.value === value)?.label;
@@ -48,7 +64,7 @@ const paymentColumns: TableColumn<Payment>[] = [
 ];
 
 const blankItem = () => ({
-  name: "", category: undefined as Category | undefined, planned: null as number | null, actual: null as number | null, vendorId: null as string | null,
+  name: "", category: undefined as string | undefined, planned: null as number | null, actual: null as number | null, vendorId: null as string | null,
 });
 const itemOpen = ref(false);
 const itemId = ref<string | null>(null);
@@ -104,15 +120,20 @@ const togglePaid = (row: Payment) => payments.save(row.id, { paidOn: row.paidOn 
       v-if="money.committed > total" color="error" variant="subtle"
       :title="`Perkiraan biaya melebihi anggaran ${formatRupiah(money.committed - total)}.`"
     />
+    <UAlert
+      v-if="possibleDoubles.length" color="warning" variant="subtle" title="Seserahan mungkin terhitung dua kali"
+      :description="`Harga di menu Seserahan sekarang otomatis masuk Budget. Kalau pos ini isinya barang yang sama, hapus posnya: ${possibleDoubles.map((i) => i.name).join(', ')}.`"
+    />
     <section class="sheet p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 class="font-display text-xl text-highlighted">Pos budget</h2>
         <UButton v-if="canEdit" icon="i-lucide-plus" @click="editItem()">Tambah pos</UButton>
       </div>
-      <UTable class="mt-2" :ui="TABLE_UI" :data="budget.items.value" :columns="itemColumns" empty="Belum ada pos budget.">
+      <UTable class="mt-2" :ui="TABLE_UI" :data="lines" :columns="itemColumns" empty="Belum ada pos budget.">
         <template #name-cell="{ row }">
           <p class="font-medium text-highlighted">{{ row.original.name }}</p>
-          <p>{{ [row.original.category, labelOf(vendorItems, row.original.vendorId)].filter(Boolean).join(", ") }}</p>
+          <p v-if="row.original.id === GIFTS_LINE">{{ giftsNote }}</p>
+          <p v-else>{{ [row.original.category, labelOf(vendorItems, row.original.vendorId)].filter(Boolean).join(", ") }}</p>
           <p class="mt-1 tabular-nums md:hidden">{{ row.original.actual == null ? "Rencana" : "Aktual" }} {{ formatRupiah(row.original.actual ?? row.original.planned) }}, dibayar {{ formatRupiah(paidFor(row.original.id)) }}</p>
         </template>
         <template #planned-cell="{ row }"><span class="tabular-nums">{{ formatRupiah(row.original.planned) }}</span></template>
@@ -122,8 +143,11 @@ const togglePaid = (row: Payment) => payments.save(row.id, { paidOn: row.paidOn 
         </template>
         <template #paid-cell="{ row }"><span class="tabular-nums">{{ formatRupiah(paidFor(row.original.id)) }}</span></template>
         <template #actions-cell="{ row }">
+          <div v-if="row.original.id === GIFTS_LINE" class="flex justify-end">
+            <UButton :to="`/w/${id}/seserahan`" icon="i-lucide-arrow-right" color="neutral" variant="ghost" aria-label="Buka menu Seserahan" />
+          </div>
           <RowActions
-            v-if="canEdit" :name="row.original.name" warning="Semua pembayaran di pos ini ikut terhapus dan tidak bisa dikembalikan."
+            v-else-if="canEdit" :name="row.original.name" warning="Semua pembayaran di pos ini ikut terhapus dan tidak bisa dikembalikan."
             :remove="() => removeItem(row.original.id)" @edit="editItem(row.original)"
           />
         </template>
@@ -157,7 +181,7 @@ const togglePaid = (row: Payment) => payments.save(row.id, { paidOn: row.paidOn 
     </section>
     <FormModal v-model:open="itemOpen" :title="itemId ? 'Ubah pos' : 'Tambah pos'" :schema="budgetItemSchema" :state="item" :save="(v) => budget.save(itemId, v)">
       <UFormField label="Nama pos" name="name" required><UInput v-model="item.name" class="w-full" /></UFormField>
-      <UFormField label="Kategori" name="category" required><USelect v-model="item.category" :items="[...CATEGORIES]" class="w-full" /></UFormField>
+      <UFormField label="Kategori" name="category" required><CategorySelect v-model="item.category" /></UFormField>
       <UFormField label="Rencana" name="planned" required><MoneyInput v-model="item.planned" /></UFormField>
       <UFormField label="Aktual" name="actual" help="Harga yang disepakati. Kosongkan kalau belum tahu."><MoneyInput v-model="item.actual" /></UFormField>
       <UFormField label="Vendor" name="vendorId"><OptionalSelect v-model="item.vendorId" :items="vendorItems" empty-label="Tanpa vendor" /></UFormField>
