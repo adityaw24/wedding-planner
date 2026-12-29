@@ -165,6 +165,16 @@ test("pages fit phone and desktop screens in light and dark", async ({ browser, 
         return Math.max(...clipped, document.documentElement.scrollWidth - window.innerWidth, ...tables);
       }, url.startsWith("/w/"));
       expect(overflow, `${size} ${name}`).toBeLessThanOrEqual(0);
+      // Titles cut off long text, which must not also cut off the tail of a "g".
+      const cutTitles = await page.evaluate(() => [...document.querySelectorAll("h1, h2, h3")].filter((title) => {
+        if (getComputedStyle(title).overflowY === "visible" || !title.getClientRects().length) return false;
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        const text = range.getBoundingClientRect();
+        const box = title.getBoundingClientRect();
+        return text.top < box.top - 1 || text.bottom > box.bottom + 1;
+      }).map((title) => title.textContent));
+      expect.soft(cutTitles, `${size} ${name}`).toEqual([]);
       const broken = await page.evaluate(() => [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src));
       expect(broken, `${size} ${name}`).toEqual([]);
       expect.soft(await lowContrast(page), `contrast on ${size} ${name}`).toEqual([]);
