@@ -30,7 +30,8 @@ export const RSVP_LABELS: Record<RsvpStatus, string> = { pending: "Belum jawab",
 /** Offered for tasks, vendors and budget items. Couples can also type their own. */
 export const CATEGORIES = [
   "Venue", "Katering", "Dekorasi", "Busana & rias", "Foto & video", "Undangan & suvenir",
-  "Hiburan", "Administrasi", "Seserahan", "Cincin", "Transportasi", "Lainnya",
+  "Hiburan", "Administrasi", "Seserahan", "Mas kawin / mahar", "Cincin",
+  "Transportasi", "Lainnya",
 ] as const;
 
 export const MAX_CATEGORY_LENGTH = 40;
