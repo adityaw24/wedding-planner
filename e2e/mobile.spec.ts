@@ -23,15 +23,20 @@ const problemsOn = (page: Page) => page.evaluate((screenWidth) => {
   // The camera cutout of recent iPhones covers the middle of the top edge.
   if (screenWidth >= 375 && screenWidth <= 440) {
     const covered = (box: DOMRect) => box.width > 1 && box.bottom > 11 && box.top < 50 && box.right > screenWidth / 2 - 63 && box.left < screenWidth / 2 + 63;
+    // Rows scrolled up behind the page header are not on screen.
+    const scrolledAway = (el: Element) => {
+      const panel = el.closest("[data-slot=body]");
+      return !!panel && el.getBoundingClientRect().top < panel.getBoundingClientRect().top;
+    };
     const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (texts.nextNode()) {
       const el = texts.currentNode.parentElement!;
-      if (!texts.currentNode.textContent!.trim() || el.closest("script, style, .sr-only") || !el.checkVisibility()) continue;
+      if (!texts.currentNode.textContent!.trim() || el.closest("script, style, .sr-only") || !el.checkVisibility() || scrolledAway(el)) continue;
       const range = document.createRange();
       range.selectNodeContents(texts.currentNode);
       if ([...range.getClientRects()].some(covered)) found.push(`${name(el)} is under the camera cutout`);
     }
-    for (const el of root.querySelectorAll("a, button")) if (el.checkVisibility() && covered(el.getBoundingClientRect())) found.push(`${name(el)} is under the camera cutout`);
+    for (const el of root.querySelectorAll("a, button")) if (el.checkVisibility() && !scrolledAway(el) && covered(el.getBoundingClientRect())) found.push(`${name(el)} is under the camera cutout`);
   }
   return [...new Set(found)];
 }, page.viewportSize()!.width);
@@ -98,7 +103,12 @@ for (const viewport of SIZES) {
     await dialog("budget", "Tambah pembayaran", "Tanggal bayar");
     await visit("vendor", `/w/${wedding}/vendor`);
     await dialog("vendor", "Tambah vendor");
+    const many = Array.from({ length: 260 }, (_, i) => ({ name: `Tamu ${i + 1}`, groupName: `Rombongan ${i % 30}`, side: "groom", pax: 2, phone: null, rsvp: "pending", notes: null }));
+    expect((await request.post(`${base}/guests-import`, { data: { guests: many } })).status()).toBe(200);
     await visit("tamu", `/w/${wedding}/tamu`);
+    await page.getByRole("button", { name: "Halaman 3", exact: true }).click();
+    await page.getByRole("button", { name: "Halaman terakhir" }).scrollIntoViewIfNeeded();
+    await check("tamu-halaman");
     await dialog("tamu", "Tambah tamu");
     await visit("rundown", `/w/${wedding}/rundown`);
     await dialog("rundown", "Tambah");

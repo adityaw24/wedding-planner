@@ -14,12 +14,48 @@ const rsvp = ref<string | null>(null);
 const rsvpItems = toItems(RSVP_LABELS);
 const rsvpColor = { pending: "neutral", yes: "success", no: "error" } as const;
 
+const side = ref<string | null>(null);
+const group = ref<string | null>(null);
+
+// Imported lists often spell one group in different cases, so those count as the same group.
+const NO_GROUP = "no-group";
+const groupKey = (g: Guest) => g.groupName?.trim() ? `group:${g.groupName.trim().toLowerCase()}` : NO_GROUP;
+const groupItems = computed(() => {
+  const names = new Map<string, string>();
+  for (const g of guests.value) if (!names.has(groupKey(g))) names.set(groupKey(g), g.groupName?.trim() || "Tanpa grup");
+  return [...names].map(([value, label]) => ({ value, label }))
+    .sort((a, b) => Number(a.value === NO_GROUP) - Number(b.value === NO_GROUP) || a.label.localeCompare(b.label, "id"));
+});
+// The last guest of the chosen group may be moved or removed.
+watch(groupItems, (items) => { if (!items.some((i) => i.value === group.value)) group.value = null; });
+
 const visible = computed(() => {
   const term = search.value.trim().toLowerCase();
   return guests.value.filter(
-    (g) => (!rsvp.value || g.rsvp === rsvp.value) && (!term || `${g.name} ${g.groupName ?? ""}`.toLowerCase().includes(term)),
+    (g) => (!rsvp.value || g.rsvp === rsvp.value) && (!side.value || g.side === side.value) && (!group.value || groupKey(g) === group.value)
+      && (!term || `${g.name} ${g.groupName ?? ""}`.toLowerCase().includes(term)),
   );
 });
+const visiblePax = computed(() => visible.value.reduce((sum, g) => sum + g.pax, 0));
+const filtered = computed(() => !!(search.value.trim() || rsvp.value || side.value || group.value));
+function clearFilters() {
+  search.value = "";
+  rsvp.value = side.value = group.value = null;
+}
+
+const PAGE_SIZES = [10, 25, 50].map((value) => ({ value, label: `${value} per halaman` }));
+const pageSize = ref(10);
+const page = ref(1);
+const paged = computed(() => visible.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value));
+watch([search, rsvp, side, group, pageSize], () => { page.value = 1; });
+// Removing the only guest on the last page would leave an empty page.
+watch(() => visible.value.length, (count) => { page.value = Math.max(1, Math.min(page.value, Math.ceil(count / pageSize.value))); });
+const listTop = useTemplateRef("listTop");
+async function goTo(next: number) {
+  page.value = next;
+  await nextTick();
+  listTop.value?.scrollIntoView({ block: "start" });
+}
 const totalPax = computed(() => guests.value.reduce((sum, g) => sum + g.pax, 0));
 const columns: TableColumn<Guest>[] = [
   { accessorKey: "name", header: "Nama" },
@@ -84,10 +120,16 @@ function exportGuests() {
       <p class="mt-1 mb-5 font-display text-4xl text-highlighted">{{ totalPax }} orang</p>
       <BarMeter :segments="rsvpSegments(guests)" />
     </section>
-    <div class="flex flex-wrap items-center gap-3">
-      <UInput v-model="search" icon="i-lucide-search" placeholder="Cari nama atau grup" aria-label="Cari tamu" class="w-full sm:w-64" />
-      <div class="w-full sm:w-44"><OptionalSelect v-model="rsvp" :items="rsvpItems" empty-label="Semua RSVP" aria-label="Filter RSVP" /></div>
-      <div class="flex flex-wrap gap-2 sm:ms-auto">
+    <div class="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+      <UInput v-model="search" icon="i-lucide-search" placeholder="Cari nama atau grup" aria-label="Cari tamu" class="col-span-2 sm:w-64" />
+      <div class="min-w-0 sm:w-44"><OptionalSelect v-model="side" :items="toItems(GUEST_SIDE_LABELS)" empty-label="Semua pihak" aria-label="Filter pihak" /></div>
+      <div class="min-w-0 sm:w-44"><OptionalSelect v-model="group" :items="groupItems" empty-label="Semua grup" aria-label="Filter grup" /></div>
+      <div class="col-span-2 sm:w-44"><OptionalSelect v-model="rsvp" :items="rsvpItems" empty-label="Semua RSVP" aria-label="Filter RSVP" /></div>
+    </div>
+    <div ref="listTop" class="flex scroll-mt-4 flex-wrap items-center gap-x-3 gap-y-2">
+      <p v-if="guests.length" aria-live="polite">{{ visible.length }} tamu, {{ visiblePax }} orang</p>
+      <UButton v-if="filtered" color="neutral" variant="link" icon="i-lucide-x" @click="clearFilters">Hapus filter</UButton>
+      <div class="flex flex-wrap gap-2 max-sm:w-full sm:ms-auto">
         <template v-if="canEdit">
           <InvitationSync :wedding-id="id" @synced="refresh" />
           <input ref="fileInput" type="file" accept=".csv,text/csv" class="hidden" aria-label="File CSV tamu" @change="readFile">
@@ -97,9 +139,10 @@ function exportGuests() {
       </div>
     </div>
     <div v-if="!visible.length" class="sheet">
-      <EmptyState icon="i-lucide-users" title="Belum ada tamu di sini" text="Tambah satu per satu, atau import daftar dari file CSV." />
+      <EmptyState v-if="filtered" icon="i-lucide-search-x" title="Tidak ada tamu yang cocok" text="Ubah atau hapus filter untuk melihat tamu lain." />
+      <EmptyState v-else icon="i-lucide-users" title="Belum ada tamu di sini" text="Tambah satu per satu, atau import daftar dari file CSV." />
     </div>
-    <UTable v-else class="sheet px-1 sm:px-2" :ui="TABLE_UI" :data="visible" :columns="columns">
+    <UTable v-else class="sheet px-1 sm:px-2" :ui="TABLE_UI" :data="paged" :columns="columns">
       <template #name-cell="{ row }">
         <p class="font-medium text-highlighted">{{ row.original.name }}</p>
         <p v-if="row.original.groupName">{{ row.original.groupName }}</p>
@@ -111,13 +154,18 @@ function exportGuests() {
         <ULink v-if="row.original.phone" :to="whatsappUrl(row.original.phone)" target="_blank" rel="noopener noreferrer" class="inline-block py-2 text-primary">{{ row.original.phone }}</ULink>
       </template>
       <template #rsvp-cell="{ row }">
-        <UBadge class="whitespace-nowrap" variant="subtle" :color="rsvpColor[row.original.rsvp]">{{ RSVP_LABELS[row.original.rsvp] }}<template v-if="row.original.rsvp === 'yes' && row.original.rsvpCount"> ({{ row.original.rsvpCount }})</template></UBadge>
+        <UBadge class="min-[360px]:whitespace-nowrap" variant="subtle" :color="rsvpColor[row.original.rsvp]">{{ RSVP_LABELS[row.original.rsvp] }}<template v-if="row.original.rsvp === 'yes' && row.original.rsvpCount"> ({{ row.original.rsvpCount }})</template></UBadge>
         <p v-if="row.original.checkedInCount" class="mt-1">Datang {{ row.original.checkedInCount }}</p>
       </template>
       <template #actions-cell="{ row }">
         <RowActions v-if="canEdit" :name="row.original.name" :remove="() => remove(row.original.id)" @edit="edit(row.original)" />
       </template>
     </UTable>
+    <div v-if="visible.length > PAGE_SIZES[0]!.value" class="flex flex-wrap items-center justify-between gap-3">
+      <p>{{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, visible.length) }} dari {{ visible.length }} tamu</p>
+      <USelect v-model="pageSize" :items="PAGE_SIZES" class="w-40 sm:me-auto" aria-label="Jumlah tamu per halaman" />
+      <UPagination v-if="visible.length > pageSize" class="max-sm:mx-auto" :page="page" :total="visible.length" :items-per-page="pageSize" :sibling-count="1" aria-label="Halaman daftar tamu" @update:page="goTo" />
+    </div>
 
     <FormModal v-model:open="open" :title="editing ? 'Ubah tamu' : 'Tambah tamu'" :schema="guestSchema" :state="state" :save="(v) => save(editing, v)">
       <UFormField label="Nama" name="name" required><UInput v-model="state.name" class="w-full" /></UFormField>

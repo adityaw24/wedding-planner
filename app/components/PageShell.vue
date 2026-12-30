@@ -6,7 +6,7 @@ const navbar = computed(() => props.tone
 </script>
 
 <template>
-  <UDashboardPanel :ui="{ root: `toned bg-page ${tone ? `tone-${tone}` : ''}`, body: '*:shrink-0 gap-5 pb-28 sm:gap-6 lg:px-8 lg:pb-10' }">
+  <UDashboardPanel :ui="{ root: `toned bg-page ${tone ? `tone-${tone}` : ''}`, body: '*:shrink-0 gap-5 pb-28 sm:gap-6 sm:pb-28 lg:px-8 lg:pb-10' }">
     <template #header>
       <UDashboardNavbar :title="title" :ui="navbar">
         <template #right>
