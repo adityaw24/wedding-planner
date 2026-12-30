@@ -110,6 +110,11 @@ for (const viewport of SIZES) {
     await page.getByRole("button", { name: "Halaman terakhir" }).scrollIntoViewIfNeeded();
     await check("tamu-halaman");
     await dialog("tamu", "Tambah tamu");
+    await page.getByRole("dialog").getByRole("button", { name: "Grup", exact: true }).click();
+    await page.getByPlaceholder("Cari atau tulis grup baru").fill("Tetangga");
+    await page.getByRole("option", { name: 'Buat "Tetangga"' }).click();
+    await page.waitForTimeout(300);
+    await check("tamu-grup");
     await visit("rundown", `/w/${wedding}/rundown`);
     await dialog("rundown", "Tambah");
     await visit("seserahan", `/w/${wedding}/seserahan`);

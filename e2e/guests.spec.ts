@@ -62,4 +62,33 @@ test("guests can be filtered by side and group, and are split into pages", async
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText("Pak RT");
   await expect(page.getByText("1 tamu, 2 orang")).toBeVisible();
+
+  // The form offers the groups in use, takes a new one, and can leave it empty again.
+  const group = page.getByRole("dialog").getByRole("button", { name: "Grup", exact: true });
+  await page.getByRole("button", { name: "Ubah Pak RT" }).click();
+  await group.click();
+  await expect(page.getByRole("option")).toHaveText(["Tanpa grup", "Keluarga", /^teman kantor$/i]);
+  await page.getByPlaceholder("Cari atau tulis grup baru").fill("KELUARGA");
+  await page.getByRole("option", { name: 'Buat "KELUARGA"' }).click();
+  await expect(group).toContainText("Keluarga");
+  await group.click();
+  await page.getByPlaceholder("Cari atau tulis grup baru").fill("Tetangga");
+  await page.getByRole("option", { name: 'Buat "Tetangga"' }).click();
+  await page.getByRole("button", { name: "Simpan" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await choose("Filter grup", "Tetangga");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Pak RT");
+  await page.getByRole("button", { name: "Ubah Pak RT" }).click();
+  await expect(group).toContainText("Tetangga");
+  await group.click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: info.outputPath("tamu-grup.png") });
+  await page.getByRole("option", { name: "Tanpa grup" }).click();
+  await expect(group).toContainText("Pilih atau buat grup");
+  await page.getByRole("button", { name: "Simpan" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await choose("Filter grup", "Tanpa grup");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).not.toContainText("Tetangga");
 });

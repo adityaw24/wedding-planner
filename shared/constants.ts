@@ -35,6 +35,7 @@ export const CATEGORIES = [
 ] as const;
 
 export const MAX_CATEGORY_LENGTH = 40;
+export const MAX_GROUP_LENGTH = 80;
 
 export type Category = (typeof CATEGORIES)[number];
 

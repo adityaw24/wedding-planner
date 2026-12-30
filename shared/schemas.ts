@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GIFT_RECIPIENTS, GIFT_STATUSES, GUEST_SIDES, MAX_CATEGORY_LENGTH, MAX_IMPORT_ROWS, RSVP_STATUSES, VENDOR_STATUSES } from "./constants";
+import { GIFT_RECIPIENTS, GIFT_STATUSES, GUEST_SIDES, MAX_CATEGORY_LENGTH, MAX_GROUP_LENGTH, MAX_IMPORT_ROWS, RSVP_STATUSES, VENDOR_STATUSES } from "./constants";
 
 // Do not use .default() or .transform() on fields here: updates use .partial(),
 // and a default would overwrite stored values that the request did not mention.
@@ -60,7 +60,7 @@ export const paymentSchema = z.object({
 
 export const guestSchema = z.object({
   name: required(120),
-  groupName: optional(80),
+  groupName: optional(MAX_GROUP_LENGTH),
   side: z.enum(GUEST_SIDES),
   pax: z.number("Isi dengan angka").int().min(1, "Minimal 1").max(50, "Maksimal 50"),
   phone: optional(30),

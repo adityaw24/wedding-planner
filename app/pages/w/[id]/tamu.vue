@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn } from "@nuxt/ui";
 import type { Guest } from "~/types";
-import { GUEST_SIDE_LABELS, MAX_IMPORT_ROWS, RSVP_LABELS, type GuestSide, type RsvpStatus } from "~~/shared/constants";
+import { GUEST_SIDE_LABELS, MAX_GROUP_LENGTH, MAX_IMPORT_ROWS, RSVP_LABELS, type GuestSide, type RsvpStatus } from "~~/shared/constants";
 import { csvToGuests, guestsToCsv, type GuestRow } from "~~/shared/csv";
 import { guestSchema } from "~~/shared/schemas";
 
@@ -26,6 +26,7 @@ const groupItems = computed(() => {
   return [...names].map(([value, label]) => ({ value, label }))
     .sort((a, b) => Number(a.value === NO_GROUP) - Number(b.value === NO_GROUP) || a.label.localeCompare(b.label, "id"));
 });
+const groupNames = computed(() => groupItems.value.filter((i) => i.value !== NO_GROUP).map((i) => i.label));
 // The last guest of the chosen group may be moved or removed.
 watch(groupItems, (items) => { if (!items.some((i) => i.value === group.value)) group.value = null; });
 
@@ -170,7 +171,7 @@ function exportGuests() {
     <FormModal v-model:open="open" :title="editing ? 'Ubah tamu' : 'Tambah tamu'" :schema="guestSchema" :state="state" :save="(v) => save(editing, v)">
       <UFormField label="Nama" name="name" required><UInput v-model="state.name" class="w-full" /></UFormField>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <UFormField label="Grup" name="groupName"><UInput v-model.nullable="state.groupName" placeholder="Teman kantor" class="w-full" /></UFormField>
+        <UFormField label="Grup" name="groupName"><CreatableSelect v-model="state.groupName" :options="groupNames" noun="grup" :max-length="MAX_GROUP_LENGTH" empty-label="Tanpa grup" /></UFormField>
         <UFormField label="Jumlah orang" name="pax" required><UInputNumber v-model="state.pax" :min="1" :max="50" class="w-full" /></UFormField>
         <UFormField label="Pihak" name="side"><USelect v-model="state.side" :items="toItems(GUEST_SIDE_LABELS)" class="w-full" /></UFormField>
         <UFormField label="RSVP" name="rsvp"><USelect v-model="state.rsvp" :items="rsvpItems" class="w-full" /></UFormField>
