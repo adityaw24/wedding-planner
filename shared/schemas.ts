@@ -89,4 +89,5 @@ export const giftSchema = z.object({
 export const templateSchema = z.object({ list: z.enum(["rundown", "gifts"]) });
 export const importGuestsSchema = z.object({ guests: z.array(guestSchema).min(1).max(MAX_IMPORT_ROWS) });
 export const reminderSchema = z.object({ enabled: z.boolean() });
+export const vendorFileSchema = z.object({ vendorId: z.uuid(), name: required(200), size: z.number().int() });
 export const inviteSchema = z.object({ role: z.enum(["editor", "viewer"]) });

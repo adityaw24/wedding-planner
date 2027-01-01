@@ -11,7 +11,8 @@ help: ## Show available targets
 install: ## Install dependencies
 	bun install
 
-dev: ## Run the dev server (PORT=3000)
+dev: ## Run the dev server (PORT=3000) with local file storage
+	@bun scripts/local-storage.ts & storage=$$!; trap "kill $$storage" EXIT; \
 	bun run dev --dotenv $(ENV_FILE) --port $(PORT)
 
 build: ## Production build

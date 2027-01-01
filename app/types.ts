@@ -8,3 +8,4 @@ export type Payment = Row<typeof payments>;
 export type Guest = Row<typeof guests>;
 export type RundownItem = Row<typeof rundownItems>;
 export type Gift = Row<typeof gifts>;
+export type VendorFile = { id: string; vendorId: string; name: string; size: number };

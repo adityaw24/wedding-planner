@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import type { Vendor } from "~/types";
+import type { Vendor, VendorFile } from "~/types";
 import { VENDOR_STATUS_LABELS, type VendorStatus } from "~~/shared/constants";
 import { vendorSchema } from "~~/shared/schemas";
 
-const { canEdit } = useWedding();
+const { id, canEdit } = useWedding();
 const { items: vendors, error, save, remove } = useResource<Vendor>("vendors");
+const filesUrl = `/api/weddings/${id}/vendor-files`;
+const { data: files, refresh: refreshFiles } = useFetch<VendorFile[]>(filesUrl, { key: `vendor-files:${id}`, default: () => [] });
 const status = ref<string | null>(null);
 const visible = computed(() => vendors.value.filter((v) => !status.value || v.status === status.value));
 const statusItems = toItems(VENDOR_STATUS_LABELS);
@@ -49,11 +51,12 @@ function edit(vendor?: Vendor) {
         </div>
         <p class="mt-5 font-display text-2xl" :class="vendor.price == null ? 'text-muted' : 'text-highlighted'">{{ vendor.price == null ? "Harga belum ada" : formatRupiah(vendor.price) }}</p>
         <p v-if="vendor.notes" class="mt-2 line-clamp-3 text-sm whitespace-pre-line text-muted">{{ vendor.notes }}</p>
+        <VendorFiles :vendor="vendor" :files="files.filter((f) => f.vendorId === vendor.id)" :base="filesUrl" :can-edit="canEdit" :refresh="refreshFiles" />
         <div class="mt-auto flex flex-wrap items-center gap-2 pt-5">
           <UButton v-if="vendor.phone" :to="whatsappUrl(vendor.phone)" target="_blank" rel="noopener noreferrer" icon="i-lucide-message-circle" variant="soft">{{ vendor.contactName ?? "WhatsApp" }}</UButton>
           <span v-else-if="vendor.contactName" class="text-sm text-muted">{{ vendor.contactName }}</span>
           <UButton v-if="vendor.contractUrl" :to="vendor.contractUrl" target="_blank" rel="noopener noreferrer" icon="i-lucide-file-text" color="neutral" variant="soft">Kontrak</UButton>
-          <RowActions v-if="canEdit" class="ms-auto" :name="vendor.name" :remove="() => remove(vendor.id)" @edit="edit(vendor)" />
+          <RowActions v-if="canEdit" class="ms-auto" :name="vendor.name" warning="File yang diupload ikut terhapus. Data tidak bisa dikembalikan." :remove="() => remove(vendor.id)" @edit="edit(vendor)" />
         </div>
       </li>
     </ul>

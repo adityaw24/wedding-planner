@@ -101,7 +101,11 @@ for (const viewport of SIZES) {
     await check("tugas-kategori");
     await visit("budget", `/w/${wedding}/budget`);
     await dialog("budget", "Tambah pembayaran", "Tanggal bayar");
-    await visit("vendor", `/w/${wedding}/vendor`);
+    await page.goto(`/w/${wedding}/vendor`);
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel(/^Pilih file untuk/).setInputFiles({ name: "Kontrak katering pernikahan keluarga besar versi terakhir.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(1_500_000) });
+    await expect(page.getByRole("list", { name: /^File / })).toBeVisible();
+    await check("vendor");
     await dialog("vendor", "Tambah vendor");
     const many = Array.from({ length: 260 }, (_, i) => ({ name: `Tamu ${i + 1}`, groupName: `Rombongan ${i % 30}`, side: "groom", pax: 2, phone: null, rsvp: "pending", notes: null }));
     expect((await request.post(`${base}/guests-import`, { data: { guests: many } })).status()).toBe(200);

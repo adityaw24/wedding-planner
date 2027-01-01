@@ -43,6 +43,13 @@
       "when": 1798513072734,
       "tag": "0005_split_gift_and_ring_category",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798780068245,
+      "tag": "0006_vendor_files",
+      "breakpoints": true
     }
   ]
 }

@@ -139,6 +139,19 @@ export const vendors = pgTable("vendors", {
   createdAt: createdAt(),
 }, (t) => [index("vendors_wedding_idx").on(t.weddingId), check("vendors_price_check", sql`${t.price} >= 0`)]);
 
+/** The files themselves are in the storage bucket, see server/utils/storage.ts. */
+export const vendorFiles = pgTable("vendor_files", {
+  id: id(),
+  weddingId: weddingId(),
+  vendorId: uuid("vendor_id").notNull().references(() => vendors.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  type: text("type").notNull(),
+  size: integer("size").notNull(),
+  /** False until the browser has sent the whole file. */
+  uploaded: boolean("uploaded").notNull().default(false),
+  createdAt: createdAt(),
+}, (t) => [index("vendor_files_wedding_idx").on(t.weddingId), index("vendor_files_vendor_idx").on(t.vendorId)]);
+
 export const budgetItems = pgTable("budget_items", {
   id: id(),
   weddingId: weddingId(),

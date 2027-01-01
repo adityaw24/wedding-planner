@@ -57,6 +57,12 @@ Tiap anggota bisa mematikannya di Pengaturan. Untuk mencoba di lokal, jalankan `
 
 File CSV dengan baris pertama berisi nama kolom. Hanya `Nama` yang wajib; kolom lain: `Grup`, `Pihak`, `Jumlah`, `Telepon`, `RSVP`, `Catatan`. Export dulu untuk mendapat contoh format.
 
+## File vendor
+
+Kontrak, invoice, dan foto bisa diupload di tiap vendor: PDF, JPG, PNG, WebP, HEIC, Word, atau Excel. Maksimal 10 MB per file, dan 100 file atau total 100 MB per pernikahan. Semua anggota bisa membuka file; hanya pemilik dan editor yang bisa menambah dan menghapus.
+
+File disimpan di bucket S3 privat (`STORAGE_*`). Browser mengirim dan membuka file lewat link yang berlaku 5 menit. Menghapus vendor atau pernikahan ikut menghapus filenya. Di lokal, `make dev` menyimpan file di `.data/storage`.
+
 ## Undangan digital (opsional)
 
 Tiap pernikahan bisa disambungkan ke situs [wedding-invitation](https://github.com/adityaw24/wedding-invitation) miliknya sendiri. Kedua aplikasi tetap punya domain, database, dan login masing-masing. Tanpa sambungan, planner tetap berfungsi penuh.
@@ -77,7 +83,7 @@ Kunci disimpan terenkripsi dengan `BETTER_AUTH_SECRET`. Kalau secret itu diganti
 ## Deploy ke Vercel dan Neon
 
 1. Buat database Neon di region Singapore.
-2. Isi environment variable di Vercel: `DATABASE_URL` (URL pooled), `BETTER_AUTH_SECRET` (buat baru), `BETTER_AUTH_URL` (domain aplikasi), `CRON_SECRET` (buat baru), dan `SMTP_*`. `SMTP_*` wajib di produksi: tanpa itu akun baru tidak bisa diverifikasi, dan reset password serta pengingat tidak terkirim.
+2. Isi environment variable di Vercel: `DATABASE_URL` (URL pooled), `BETTER_AUTH_SECRET` (buat baru), `BETTER_AUTH_URL` (domain aplikasi), `CRON_SECRET` (buat baru), `STORAGE_*` (bucket privat), dan `SMTP_*`. `SMTP_*` wajib di produksi: tanpa itu akun baru tidak bisa diverifikasi, dan reset password serta pengingat tidak terkirim.
 3. Simpan URL Neon direct sebagai `DATABASE_URL` di `.env.production`, lalu jalankan `make db-migrate ENV_FILE=.env.production`.
 4. Hubungkan repo ke Vercel dan deploy.
 
